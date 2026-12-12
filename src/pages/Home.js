@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import styled, { useTheme } from 'styled-components';
+import styled, { keyframes, useTheme } from 'styled-components';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PiArrowRight } from 'react-icons/pi';
 import SEO from '../components/SEO';
@@ -8,8 +8,8 @@ import EnfeiteDoTempo from '../components/EnfeiteDoTempo';
 import FestaDoSanto from '../components/FestaDoSanto';
 import IconeDaHora from '../components/IconeDaHora';
 import VelaDeIntencao from '../components/VelaDeIntencao';
-import { Emblema } from '../components/Emblemas';
 import SantosSection from './Home/SantosSection';
+import { toque, versalete } from '../styles/pagina';
 import {
   buscarLiturgia,
   corLiturgica,
@@ -17,6 +17,7 @@ import {
 } from '../services/liturgia';
 import {
   TEMPOS,
+  comArtigo,
   proximasCelebracoes,
   somarDias,
 } from '../services/anoLiturgico';
@@ -27,8 +28,9 @@ import {
   diaLiturgico,
 } from '../services/calendarioLiturgico';
 
-// A página do dia: a folhinha, a Palavra, uma oração para a hora que a pessoa abriu o site,
-// a semana que vem pela frente e os santos da casa. Fundo de papel, sem bloco escuro no topo.
+// A página do dia, aberta como a de um missal: a data, a saudação e o começo do Evangelho
+// com a capitular. É a única coisa grande da tela; a folhinha, a oração da hora, a semana
+// e os santos vêm depois, cada um no seu espaço. Fundo de papel, sem bloco escuro no topo.
 
 const SITE = 'https://joaocarlosteco.github.io/Apenas-um-Catolico/';
 const DIAS_CURTOS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -125,9 +127,10 @@ function trechoDoEvangelho(liturgia) {
   return { referencia: evangelho.referencia, frase: interna };
 }
 
-// a próxima data de um dos santos que têm página no site
+// a próxima data de um dos santos que têm página no site. Começa de amanhã: a festa de
+// hoje já está na faixa do alto da página (FestaDoSanto), e aqui ela só se repetiria
 function proximaFestaDaCasa(hoje) {
-  for (let n = 0; n <= 366; n += 1) {
+  for (let n = 1; n <= 366; n += 1) {
     const info = diaLiturgico(somarDias(hoje, n));
     const c = [info.principal, ...info.outras].find(item => item?.santo);
     if (c) return { ...c, data: info.data, faltam: n };
@@ -135,36 +138,31 @@ function proximaFestaDaCasa(hoje) {
   return null;
 }
 
-const quandoFalta = n =>
-  n === 0 ? 'Hoje' : n === 1 ? 'Amanhã' : `Daqui a ${n} dias`;
-
 /* ---------- Abertura ---------- */
 
 const Pagina = styled.div`
-  max-width: 1120px;
+  max-width: var(--pagina);
   margin: 0 auto;
-  padding: 92px 16px 0;
-
-  @media (min-width: 768px) {
-    padding: 120px 24px 0;
-  }
+  padding: var(--topo-pagina) var(--borda-pagina) 0;
 `;
 
+// no celular a Palavra vem antes da folhinha: a primeira tela é a data, a saudação e o Evangelho
 const Abertura = styled.section`
   display: grid;
-  gap: 28px;
+  gap: var(--esp-6);
   grid-template-areas:
     'topo'
-    'folha'
-    'palavra';
+    'palavra'
+    'folha';
 
   @media (min-width: 900px) {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
     grid-template-areas:
       'topo folha'
       'palavra folha';
-    column-gap: 72px;
-    row-gap: 32px;
+    grid-template-rows: auto 1fr;
+    column-gap: var(--esp-9);
+    row-gap: var(--esp-7);
     align-items: start;
   }
 `;
@@ -174,43 +172,18 @@ const Topo = styled.header`
 `;
 
 const DataDeHoje = styled.p`
-  font-family: ${({ theme }) => theme.fonts.heading};
+  ${versalete}
   font-size: 1.15rem;
-  font-weight: 600;
-  font-variant: small-caps;
   letter-spacing: 0.08em;
   color: ${({ theme }) => theme.colors.gold};
 `;
 
 const Saudacao = styled.h1`
   margin-top: 2px;
-  font-size: clamp(2.6rem, 9vw, 4rem);
+  font-size: clamp(2.5rem, 8.6vw, 3.6rem);
   font-style: italic;
   line-height: 1;
   color: ${({ theme }) => theme.colors.titleColor};
-`;
-
-const OndeEstamos = styled.p`
-  margin-top: 14px;
-  font-size: 1.12rem;
-  line-height: 1.55;
-  color: ${({ theme }) => theme.colors.textSecondary};
-
-  i {
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    margin-right: 8px;
-    border-radius: 50%;
-    background: ${({ $cor }) => $cor};
-  }
-
-  a {
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-color: ${({ theme }) => theme.colors.borderColor};
-    text-underline-offset: 3px;
-  }
 `;
 
 // o lugar do bloquinho de parede (a folhinha que se arranca)
@@ -219,6 +192,7 @@ const Bloco = styled.div`
   justify-self: center;
   width: 100%;
   max-width: 340px;
+  margin-top: var(--esp-5);
   margin-bottom: 10px;
 
   @media (min-width: 900px) {
@@ -226,35 +200,46 @@ const Bloco = styled.div`
   }
 `;
 
+// o único movimento desenhado da home: o Evangelho assenta na página quando chega
+const assentar = keyframes`
+  from { opacity: 0; filter: blur(6px); transform: translateY(8px); }
+  to { opacity: 1; filter: none; transform: none; }
+`;
+
+// O começo do Evangelho do dia, composto como o incipit de um missal:
+// letra de título, capitular em ouro e a referência em versalete embaixo.
 const Palavra = styled.section`
   grid-area: palavra;
-  padding-left: 18px;
-  border-left: 2px solid ${({ theme }) => theme.colors.gold};
 
-  > p:first-child {
-    font-family: ${({ theme }) => theme.fonts.heading};
-    font-size: 1.08rem;
-    font-weight: 600;
-    font-variant: small-caps;
-    letter-spacing: 0.08em;
-    color: ${({ theme }) => theme.colors.accent};
-    margin-bottom: 8px;
+  blockquote.incipit {
+    animation: ${assentar} 720ms var(--curva) both;
   }
 
   blockquote {
-    font-size: clamp(1.3rem, 4.6vw, 1.6rem);
-    font-style: italic;
-    line-height: 1.5;
+    max-width: 22em;
+    font-family: ${({ theme }) => theme.fonts.heading};
+    font-size: clamp(1.56rem, 5.6vw, 2.2rem);
+    font-weight: 500;
+    line-height: 1.26;
     color: ${({ theme }) => theme.colors.titleColor};
   }
 
+  blockquote.incipit::first-letter {
+    float: left;
+    margin: 0.06em 0.1em 0 0;
+    font-size: 2.72em;
+    font-weight: 600;
+    line-height: 0.8;
+    color: ${({ theme }) => theme.colors.gold};
+  }
+
   cite {
+    ${versalete}
     display: block;
-    margin-top: 10px;
+    clear: left;
+    margin-top: var(--esp-4);
     font-style: normal;
-    font-size: 1rem;
-    font-variant: small-caps;
-    letter-spacing: 0.05em;
+    font-size: var(--tipo-versalete);
     color: ${({ theme }) => theme.colors.textSecondary};
   }
 `;
@@ -273,7 +258,7 @@ const Acoes = styled.div`
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 20px;
-  margin-top: 22px;
+  margin-top: var(--esp-5);
 `;
 
 const BotaoPrincipal = styled(Link)`
@@ -285,12 +270,16 @@ const BotaoPrincipal = styled(Link)`
   border-radius: 3px;
   background: ${({ theme }) => theme.colors.primary};
   color: #fff;
+  font-family: ${({ theme }) => theme.fonts.ui};
   font-weight: 600;
   font-size: 0.95rem;
+  ${toque}
 
-  &:hover {
-    color: #fff;
-    background: ${({ theme }) => theme.colors.secondary};
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: #fff;
+      background: ${({ theme }) => theme.colors.secondary};
+    }
   }
 `;
 
@@ -306,67 +295,71 @@ const LinkDeTexto = styled(Link)`
   text-decoration-color: ${({ theme }) => theme.colors.borderColor};
   text-underline-offset: 4px;
 
-  &:hover {
-    color: ${({ theme }) => theme.colors.titleColor};
-    text-decoration-color: currentColor;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: ${({ theme }) => theme.colors.titleColor};
+      text-decoration-color: currentColor;
+    }
   }
 `;
 
 /* ---------- Agora ---------- */
 
 const Agora = styled.section`
-  margin-top: 48px;
-  padding: 22px 0;
+  margin-top: var(--esp-8);
+  padding: var(--esp-5) 0;
   border-top: 1px solid ${({ theme }) => theme.colors.borderColor};
   border-bottom: 1px solid ${({ theme }) => theme.colors.borderColor};
   display: grid;
-  gap: 6px 40px;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: var(--esp-1) var(--esp-4);
+  align-items: start;
 
-  @media (min-width: 900px) {
-    margin-top: 64px;
-    grid-template-columns: 220px minmax(0, 1fr) auto;
-    align-items: center;
-  }
-
-  > p:first-child {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-family: ${({ theme }) => theme.fonts.heading};
-    font-size: 1.12rem;
-    font-weight: 600;
-    font-variant: small-caps;
-    letter-spacing: 0.08em;
-    color: ${({ theme }) => theme.colors.gold};
+  /* o desenho da hora acompanha a primeira linha do título */
+  > svg {
+    margin-top: 1px;
   }
 
   h2 {
-    font-size: clamp(1.5rem, 5vw, 1.9rem);
+    font-size: var(--tipo-secao);
     line-height: 1.15;
     color: ${({ theme }) => theme.colors.titleColor};
   }
 
   div > p {
-    margin-top: 4px;
-    font-size: 1.08rem;
+    max-width: 34em;
+    margin-top: var(--esp-1);
+    font-size: var(--tipo-corpo);
     line-height: 1.6;
     color: ${({ theme }) => theme.colors.textSecondary};
   }
 
   nav {
+    grid-column: 2;
     display: flex;
     flex-wrap: wrap;
     gap: 0 20px;
+  }
+
+  @media (min-width: 900px) {
+    margin-top: var(--esp-9);
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    column-gap: var(--esp-5);
+    align-items: center;
+
+    nav {
+      grid-column: auto;
+    }
   }
 `;
 
 /* ---------- Semana e próxima festa ---------- */
 
 const Secao = styled.section`
-  margin-top: 56px;
+  margin-top: var(--esp-8);
 
-  @media (min-width: 768px) {
-    margin-top: 72px;
+  @media (min-width: 900px) {
+    margin-top: var(--esp-9);
   }
 `;
 
@@ -375,33 +368,54 @@ const Cabecalho = styled.div`
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 18px;
-
-  small {
-    display: block;
-    font-family: ${({ theme }) => theme.fonts.heading};
-    font-size: 1.05rem;
-    font-weight: 600;
-    font-variant: small-caps;
-    letter-spacing: 0.08em;
-    color: ${({ theme }) => theme.colors.accent};
-    margin-bottom: 2px;
-  }
+  margin-bottom: var(--esp-5);
 
   h2 {
-    font-size: clamp(1.6rem, 5vw, 2.1rem);
+    font-size: var(--tipo-secao);
     line-height: 1.1;
     color: ${({ theme }) => theme.colors.titleColor};
   }
+
+  /* a bolinha da cor litúrgica do dia, ao lado do nome da semana */
+  h2 i {
+    display: inline-block;
+    width: 0.34em;
+    height: 0.34em;
+    margin-right: 0.36em;
+    border-radius: 50%;
+    vertical-align: 0.16em;
+    background: ${({ $cor }) => $cor};
+  }
+
+  /* o que vem a seguir no ano: "faltam 13 dias para o Natal" */
+  h2 + p {
+    margin-top: var(--esp-1);
+    font-size: 1.08rem;
+    color: ${({ theme }) => theme.colors.textSecondary};
+  }
+
+  h2 + p a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: ${({ theme }) => theme.colors.borderColor};
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    h2 + p a:hover {
+      color: ${({ theme }) => theme.colors.titleColor};
+      text-decoration-color: currentColor;
+    }
+  }
 `;
 
+// a semana de um lado e a vela de intenção do outro; no celular, uma embaixo da outra
 const DuasColunas = styled.div`
   display: grid;
-  gap: 40px;
+  gap: var(--esp-8);
 
   @media (min-width: 900px) {
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: 56px;
+    gap: var(--esp-8);
     align-items: start;
   }
 `;
@@ -417,25 +431,27 @@ const DiaDaTira = styled(Link)`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 8px 0 10px;
-  border-radius: 10px;
+  gap: 5px;
+  padding: 10px 0 11px;
+  border-radius: 4px;
   background: ${({ $cor, theme }) =>
     `color-mix(in srgb, ${$cor} ${theme.modo === 'escuro' ? 22 : 13}%, ${theme.colors.cardBackground})`};
   box-shadow: ${({ $hoje, theme }) =>
-    $hoje ? `inset 0 0 0 2px ${theme.colors.titleColor}` : 'none'};
+    $hoje ? `inset 0 0 0 1.5px ${theme.colors.titleColor}` : 'none'};
   color: ${({ theme }) => theme.colors.text};
 
-  &:hover {
-    color: ${({ theme }) => theme.colors.text};
-    background: ${({ $cor, theme }) =>
-      `color-mix(in srgb, ${$cor} ${theme.modo === 'escuro' ? 32 : 22}%, ${theme.colors.cardBackground})`};
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: ${({ theme }) => theme.colors.text};
+      background: ${({ $cor, theme }) =>
+        `color-mix(in srgb, ${$cor} ${theme.modo === 'escuro' ? 32 : 22}%, ${theme.colors.cardBackground})`};
+    }
   }
 
   span {
-    font-family: ${({ theme }) => theme.fonts.ui};
-    font-size: 0.68rem;
-    font-weight: 600;
+    ${versalete}
+    font-size: 0.95rem;
+    line-height: 1;
     color: ${({ theme, $domingo }) =>
       $domingo
         ? theme.modo === 'escuro'
@@ -446,14 +462,14 @@ const DiaDaTira = styled(Link)`
 
   strong {
     font-family: ${({ theme }) => theme.fonts.heading};
-    font-size: 1.35rem;
+    font-size: 1.5rem;
     line-height: 1;
     color: ${({ theme }) => theme.colors.titleColor};
   }
 
   i {
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: ${({ $marca }) => $marca || 'transparent'};
   }
@@ -488,54 +504,18 @@ const Destaques = styled.ul`
   }
 `;
 
-const ProximaFesta = styled(Link)`
-  display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
-  gap: 18px;
-  align-items: center;
-  padding: 20px;
-  border-radius: 4px;
-  border: 1px solid ${({ theme }) => theme.colors.borderColor};
-  background: ${({ theme }) => theme.colors.cardBackground};
-  color: ${({ theme }) => theme.colors.text};
-  transition: border-color 0.2s ease;
+/* ---------- Sumário ---------- */
 
-  &:hover {
-    color: ${({ theme }) => theme.colors.text};
-    border-color: ${({ theme }) => theme.colors.gold};
-  }
+// vem logo depois da faixa dos santos: o respiro de cima é maior que o de dentro da lista
+const Indice = styled.nav`
+  max-width: var(--pagina);
+  margin: 0 auto;
+  padding: var(--esp-8) var(--borda-pagina);
 
-  svg {
-    width: 88px;
-    height: 88px;
-  }
-
-  small {
-    font-family: ${({ theme }) => theme.fonts.heading};
-    font-size: 1.02rem;
-    font-weight: 600;
-    font-variant: small-caps;
-    letter-spacing: 0.08em;
-    color: ${({ theme }) => theme.colors.gold};
-  }
-
-  strong {
-    display: block;
-    margin: 2px 0 4px;
-    font-family: ${({ theme }) => theme.fonts.heading};
-    font-size: 1.4rem;
-    line-height: 1.2;
-    color: ${({ theme }) => theme.colors.titleColor};
-  }
-
-  p {
-    font-size: 1rem;
-    font-style: italic;
-    color: ${({ theme }) => theme.colors.textSecondary};
+  @media (min-width: 900px) {
+    padding: var(--esp-9) var(--borda-pagina);
   }
 `;
-
-/* ---------- Sumário ---------- */
 
 const Sumario = styled.ol`
   list-style: none;
@@ -557,13 +537,17 @@ const Sumario = styled.ol`
     color: ${({ theme }) => theme.colors.text};
   }
 
-  a:hover {
-    color: ${({ theme }) => theme.colors.text};
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      color: ${({ theme }) => theme.colors.text};
+    }
   }
 
-  a:hover strong {
-    text-decoration: underline;
-    text-underline-offset: 4px;
+  @media (hover: hover) and (pointer: fine) {
+    a:hover strong {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
   }
 
   b {
@@ -581,9 +565,11 @@ const Sumario = styled.ol`
     color: ${({ theme }) => theme.colors.titleColor};
   }
 
+  /* o sumário mora num <nav>, que no site fala em sans: a descrição volta para a serifa do livro */
   small {
     display: block;
-    font-size: 1rem;
+    font-family: ${({ theme }) => theme.fonts.body};
+    font-size: 1.04rem;
     font-style: italic;
     color: ${({ theme }) => theme.colors.textSecondary};
   }
@@ -599,11 +585,21 @@ const SUMARIO = [
     titulo: 'Liturgia diária',
     texto: 'As leituras da Missa de qualquer dia',
   },
+  {
+    to: '/biblia',
+    titulo: 'Bíblia',
+    texto: 'Leitura, busca e planos de leitura',
+  },
   { to: '/laudes', titulo: 'Laudes', texto: 'A oração da manhã da Igreja' },
   {
     to: '/oracao',
     titulo: 'Orações',
     texto: 'Para o acordar, a mesa e a noite',
+  },
+  {
+    to: '/terco',
+    titulo: 'Terço',
+    texto: 'Conta por conta, com os mistérios do dia',
   },
   {
     to: '/calendario',
@@ -613,7 +609,7 @@ const SUMARIO = [
   { to: '/santos', titulo: 'Santos', texto: 'Vida, escritos e novenas' },
   { to: '/blog', titulo: 'Blog', texto: 'Textos e reflexões' },
 ];
-const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
 // ?dia=AAAA-MM-DD mostra a home como ela fica naquele dia (enfeite do tempo, festa do santo,
 // folhinha), mantendo a hora de agora. Serve para ver o Advento, o Natal ou uma festa antes da data.
@@ -663,13 +659,14 @@ const Home = () => {
     infoHoje.semana && infoHoje.tempo !== 'natal' && infoHoje.tempo !== 'triduo'
       ? `${infoHoje.semana}ª semana ${infoHoje.tempo === 'quaresma' ? 'da' : 'do'} ${tempo.nome}`
       : tempo.nome;
-  const destaques = semana.filter(d => d.principal || d.domingo);
+  // "os próximos dias" começa de amanhã: o dia de hoje já está na folhinha logo acima
+  const destaques = semana.slice(1).filter(d => d.principal || d.domingo);
 
   return (
     <>
       <SEO
-        title="Início"
-        description="A liturgia de hoje, a vida dos santos e orações para rezar todos os dias."
+        title="Apenas um Católico"
+        description="A liturgia de hoje, a Bíblia, a vida dos santos e orações para rezar todos os dias."
         url={SITE}
       />
 
@@ -685,20 +682,6 @@ const Home = () => {
               })}
             </DataDeHoje>
             <Saudacao>{saudacaoDa(agora.getHours())}</Saudacao>
-            <OndeEstamos $cor={cor.hex}>
-              <i aria-hidden="true" />
-              {semanaDoTempo.charAt(0).toUpperCase() + semanaDoTempo.slice(1)}
-              {proxima && proxima.faltam > 0 && (
-                <>
-                  , faltam{' '}
-                  <Link to={`/calendario?data=${chave(proxima.data)}`}>
-                    {proxima.faltam} {proxima.faltam === 1 ? 'dia' : 'dias'}{' '}
-                    para {proxima.nome}
-                  </Link>
-                </>
-              )}
-              .
-            </OndeEstamos>
             <EnfeiteDoTempo dia={hoje} />
           </Topo>
 
@@ -712,11 +695,11 @@ const Home = () => {
             />
           </Bloco>
 
-          <Palavra aria-live="polite">
-            <p>A Palavra de hoje</p>
+          <Palavra aria-label="O Evangelho de hoje" aria-live="polite">
             {trecho ? (
-              <blockquote>
-                “{trecho.frase}”<cite>Evangelho · {trecho.referencia}</cite>
+              <blockquote className="incipit">
+                {trecho.frase}
+                <cite>Evangelho · {trecho.referencia}</cite>
               </blockquote>
             ) : falhou ? (
               <blockquote>
@@ -724,8 +707,9 @@ const Home = () => {
               </blockquote>
             ) : (
               <div aria-busy="true" aria-label="Carregando o Evangelho de hoje">
-                <Esqueleto $altura={24} />
-                <Esqueleto $altura={24} $largura="85%" />
+                <Esqueleto $altura={30} />
+                <Esqueleto $altura={30} />
+                <Esqueleto $altura={30} $largura="70%" />
                 <Esqueleto $altura={14} $largura="40%" />
               </div>
             )}
@@ -739,10 +723,7 @@ const Home = () => {
         </Abertura>
 
         <Agora aria-labelledby="titulo-agora">
-          <p>
-            <IconeDaHora tipo={oracao.icone} />
-            {oracao.quando} · {agora.getHours()}h
-          </p>
+          <IconeDaHora tipo={oracao.icone} />
           <div>
             <h2 id="titulo-agora">{oracao.titulo}</h2>
             <p>{oracao.texto}</p>
@@ -759,10 +740,23 @@ const Home = () => {
         <Secao aria-labelledby="titulo-semana">
           <DuasColunas>
             <div>
-              <Cabecalho>
+              <Cabecalho $cor={cor.hex}>
                 <div>
-                  <small>Esta semana</small>
-                  <h2 id="titulo-semana">Os próximos dias</h2>
+                  <h2 id="titulo-semana">
+                    <i aria-hidden="true" />
+                    {semanaDoTempo.charAt(0).toUpperCase() +
+                      semanaDoTempo.slice(1)}
+                  </h2>
+                  {proxima && proxima.faltam > 0 && (
+                    <p>
+                      <Link to={`/calendario?data=${chave(proxima.data)}`}>
+                        {proxima.faltam === 1 ? 'Falta' : 'Faltam'}{' '}
+                        {proxima.faltam} {proxima.faltam === 1 ? 'dia' : 'dias'}{' '}
+                        para {comArtigo(proxima.nome)}
+                      </Link>
+                      .
+                    </p>
+                  )}
                 </div>
                 <LinkDeTexto to="/calendario">Calendário</LinkDeTexto>
               </Cabecalho>
@@ -805,53 +799,16 @@ const Home = () => {
               )}
             </div>
 
-            {festaDaCasa && (
-              <div>
-                <Cabecalho>
-                  <div>
-                    <small>Na folhinha</small>
-                    <h2>A próxima festa</h2>
-                  </div>
-                </Cabecalho>
-                <ProximaFesta to={`/santos/${festaDaCasa.santo}`}>
-                  <Emblema slug={festaDaCasa.santo} />
-                  <div>
-                    <small>{quandoFalta(festaDaCasa.faltam)}</small>
-                    <strong>{festaDaCasa.nome}</strong>
-                    <p>
-                      {festaDaCasa.data.toLocaleDateString('pt-BR', {
-                        day: 'numeric',
-                        month: 'long',
-                      })}
-                      .
-                      {festaDaCasa.novena && festaDaCasa.faltam > 8
-                        ? ' Dá tempo de rezar a novena antes.'
-                        : ''}
-                    </p>
-                  </div>
-                </ProximaFesta>
-              </div>
-            )}
+            <VelaDeIntencao />
           </DuasColunas>
-        </Secao>
-
-        <Secao>
-          <VelaDeIntencao />
         </Secao>
       </Pagina>
 
-      <SantosSection />
+      <SantosSection proxima={festaDaCasa} />
 
-      <Pagina
-        as="nav"
-        aria-labelledby="titulo-sumario"
-        style={{ paddingTop: 0, paddingBottom: 72 }}
-      >
+      <Indice aria-labelledby="titulo-sumario">
         <Cabecalho>
-          <div>
-            <small>Para rezar e ler</small>
-            <h2 id="titulo-sumario">Sumário</h2>
-          </div>
+          <h2 id="titulo-sumario">Sumário</h2>
         </Cabecalho>
         <Sumario>
           {SUMARIO.map((item, i) => (
@@ -867,7 +824,7 @@ const Home = () => {
             </li>
           ))}
         </Sumario>
-      </Pagina>
+      </Indice>
     </>
   );
 };

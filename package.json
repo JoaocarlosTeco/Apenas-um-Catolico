@@ -5,6 +5,9 @@
   "homepage": "https://joaocarlosteco.github.io/Apenas-um-Catolico",
   "private": true,
   "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "^5.3.1",
+    "@fontsource-variable/eb-garamond": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-helmet": "^6.1.0",
@@ -39,7 +42,7 @@
     "format": "prettier --write src/**/*.{js,jsx,ts,tsx,css,md}",
     "type-check": "tsc --noEmit",
     "type-check:watch": "tsc --noEmit --watch",
-    "postbuild": "node scripts/rotas-estaticas.js",
+    "postbuild": "node scripts/seguranca.js && node scripts/rotas-estaticas.js && node scripts/preparar-sw.js",
     "preview": "node scripts/servir-build.js"
   },
   "browserslist": {

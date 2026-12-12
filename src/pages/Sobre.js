@@ -7,50 +7,10 @@ import {
   PiGithubLogo,
   PiInstagramLogo,
 } from 'react-icons/pi';
+import { Pagina, Topo, Titulo, Subtitulo } from '../styles/pagina';
 
 // A página do projeto contada em primeira pessoa: uma carta, a linha do tempo,
 // o que já existe, o que ainda está no caderno, como foi feito e a loja do autor.
-
-const Pagina = styled.div`
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 96px 16px 72px;
-
-  @media (min-width: 768px) {
-    padding-top: 120px;
-  }
-`;
-
-const Topo = styled.header`
-  text-align: center;
-  margin-bottom: 40px;
-`;
-
-const Sobretitulo = styled.p`
-  font-family: ${({ theme }) => theme.fonts.heading};
-  font-size: 1.1rem;
-  font-weight: 600;
-  font-variant: small-caps;
-  letter-spacing: 0.08em;
-  color: ${({ theme }) => theme.colors.accent};
-  margin-bottom: 6px;
-`;
-
-const Titulo = styled.h1`
-  font-size: clamp(2.4rem, 8vw, 3.3rem);
-  line-height: 1.05;
-  color: ${({ theme }) => theme.colors.titleColor};
-  margin-bottom: 14px;
-`;
-
-const Introducao = styled.p`
-  max-width: 30em;
-  margin: 0 auto;
-  font-size: 1.18rem;
-  font-style: italic;
-  line-height: 1.6;
-  color: ${({ theme }) => theme.colors.textSecondary};
-`;
 
 /* ---------- A carta ---------- */
 
@@ -109,16 +69,15 @@ const TituloSecao = styled.h2`
   font-size: clamp(1.7rem, 6vw, 2.2rem);
   line-height: 1.1;
   color: ${({ theme }) => theme.colors.titleColor};
+`;
 
-  span {
-    display: block;
-    margin-bottom: 4px;
-    font-size: 1.05rem;
-    font-weight: 600;
-    font-variant: small-caps;
-    letter-spacing: 0.08em;
-    color: ${({ theme }) => theme.colors.accent};
-  }
+/* a frase curta que acompanha o título de uma seção, logo abaixo dele */
+const Legenda = styled.p`
+  margin-top: 6px;
+  font-size: 1.08rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: ${({ theme }) => theme.colors.textSecondary};
 `;
 
 const Texto = styled.p`
@@ -134,48 +93,33 @@ const Texto = styled.p`
   }
 `;
 
-/* ---------- Linha do tempo ---------- */
+/* ---------- O caminho ---------- */
 
+// Os marcos como num livro de registro: a data na margem, o fato ao lado
 const Linha = styled.ol`
   list-style: none;
   margin-top: 24px;
-  position: relative;
-
-  /* o fio que liga os anos */
-  &::before {
-    content: '';
-    position: absolute;
-    top: 8px;
-    bottom: 8px;
-    left: 7px;
-    width: 1px;
-    background: ${({ theme }) => theme.colors.borderColor};
-  }
+  border-top: 1px solid ${({ theme }) => theme.colors.borderColor};
 
   li {
-    position: relative;
-    padding: 0 0 26px 34px;
+    display: grid;
+    grid-template-columns: 5.4em minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: baseline;
+    padding: 16px 0 18px;
+    border-bottom: 1px solid ${({ theme }) => theme.colors.borderColor};
   }
 
-  li:last-child {
-    padding-bottom: 0;
-  }
-
-  /* a conta de cada marco */
-  li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 7px;
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    background: ${({ theme }) => theme.colors.background};
-    border: 2px solid ${({ theme }) => theme.colors.gold};
-  }
-
-  li[data-futuro='true']::before {
-    border-style: dashed;
+  .quando {
+    font-family: ${({ theme }) => theme.fonts.heading};
+    font-size: 1.05rem;
+    font-weight: 600;
+    font-variant: small-caps;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+    /* no papel claro o ouro do tema fica fraco para texto: aqui vai um tom mais fechado */
+    color: ${({ theme }) =>
+      theme.modo === 'escuro' ? theme.colors.gold : '#80652a'};
   }
 
   h3 {
@@ -186,20 +130,18 @@ const Linha = styled.ol`
     color: ${({ theme }) => theme.colors.titleColor};
   }
 
-  h3 small {
-    margin-left: 8px;
-    font-size: 1.05rem;
-    font-weight: 600;
-    font-variant: small-caps;
-    letter-spacing: 0.06em;
-    color: ${({ theme }) => theme.colors.gold};
-  }
-
   p {
     margin-top: 4px;
     font-size: 1.08rem;
     line-height: 1.65;
     color: ${({ theme }) => theme.colors.textSecondary};
+  }
+
+  @media (min-width: 640px) {
+    li {
+      grid-template-columns: 9.5em minmax(0, 1fr);
+      column-gap: 24px;
+    }
   }
 `;
 
@@ -298,9 +240,11 @@ const Botao = styled.a`
   font-weight: 600;
   transition: border-color 0.2s ease;
 
-  &:hover {
-    color: ${({ theme }) => theme.colors.titleColor};
-    border-color: currentColor;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: ${({ theme }) => theme.colors.titleColor};
+      border-color: currentColor;
+    }
   }
 
   svg {
@@ -324,9 +268,11 @@ const Loja = styled.a`
   color: #1f2430;
   transition: border-color 0.2s ease;
 
-  &:hover {
-    color: #1f2430;
-    border-color: #c5a059;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: #1f2430;
+      border-color: #c5a059;
+    }
   }
 
   img {
@@ -419,7 +365,6 @@ const MARCOS = [
     quando: 'depois',
     titulo: 'Quem sabe',
     texto: 'Ainda tem muita ideia no caderno. Algumas estão logo abaixo.',
-    futuro: true,
   },
 ];
 
@@ -428,10 +373,12 @@ const JA_EXISTE = [
   'Ano litúrgico calculado no próprio site, com as regras do Brasil',
   'Calendário com a cor de cada dia, os santos e as novenas',
   'Uma página própria para São Francisco, Santa Teresinha, Padre Pio e Nossa Senhora',
-  'Terço com os mistérios do dia',
+  'A Bíblia na tradução do Pe. Figueiredo, com busca, marcações e planos de leitura',
+  'Terço guiado conta por conta: o Santo Terço com os mistérios do dia e o Terço da Misericórdia',
   'Novenas que lembram em que dia você parou',
   'Orações para o acordar, a mesa e a noite',
   'Funciona bem no celular e pode ser instalado como aplicativo',
+  'Abre sem internet: as páginas, a liturgia de hoje e dos próximos dias e a Bíblia, se você guardar',
 ];
 
 const NO_CADERNO = [
@@ -441,7 +388,6 @@ const NO_CADERNO = [
   'O terço rezado em áudio, para acompanhar no caminho',
   'Um lembrete do Angelus ao meio-dia',
   'Um caderno de intenções, guardado só no seu aparelho',
-  'A liturgia da semana disponível mesmo sem internet',
 ];
 
 const Sobre = () => (
@@ -455,12 +401,11 @@ const Sobre = () => (
     </Helmet>
 
     <Topo>
-      <Sobretitulo>Sobre o projeto</Sobretitulo>
       <Titulo>Um projeto pessoal</Titulo>
-      <Introducao>
+      <Subtitulo>
         Feito nas horas vagas, sem anúncio e sem pressa, para rezar todo dia com
         a Igreja.
-      </Introducao>
+      </Subtitulo>
     </Topo>
 
     <Carta aria-label="Carta de quem fez o site">
@@ -486,29 +431,24 @@ const Sobre = () => (
     </Carta>
 
     <Secao aria-labelledby="sobre-caminho">
-      <TituloSecao id="sobre-caminho">
-        <span>de 2024 até aqui</span>O caminho
-      </TituloSecao>
+      <TituloSecao id="sobre-caminho">O caminho</TituloSecao>
+      <Legenda>De 2024 até aqui.</Legenda>
       <Linha>
         {MARCOS.map(marco => (
-          <li
-            key={marco.quando}
-            data-futuro={marco.futuro ? 'true' : undefined}
-          >
-            <h3>
-              {marco.titulo}
-              <small>{marco.quando}</small>
-            </h3>
-            <p>{marco.texto}</p>
+          <li key={marco.quando}>
+            <span className="quando">{marco.quando}</span>
+            <div>
+              <h3>{marco.titulo}</h3>
+              <p>{marco.texto}</p>
+            </div>
           </li>
         ))}
       </Linha>
     </Secao>
 
     <Secao aria-labelledby="sobre-ideias">
-      <TituloSecao id="sobre-ideias">
-        <span>o que saiu do papel e o que ainda não</span>O caderno de ideias
-      </TituloSecao>
+      <TituloSecao id="sobre-ideias">O caderno de ideias</TituloSecao>
+      <Legenda>O que saiu do papel e o que ainda não.</Legenda>
       <Colunas>
         <div>
           <h3>Já existe</h3>
@@ -541,9 +481,8 @@ const Sobre = () => (
     </Secao>
 
     <Secao aria-labelledby="sobre-como">
-      <TituloSecao id="sobre-como">
-        <span>para quem programa</span>Como foi feito
-      </TituloSecao>
+      <TituloSecao id="sobre-como">Como foi feito</TituloSecao>
+      <Legenda>Para quem programa.</Legenda>
       <Texto>
         React, styled-components e a API pública{' '}
         <a
@@ -566,9 +505,7 @@ const Sobre = () => (
     </Secao>
 
     <Secao aria-labelledby="sobre-contato">
-      <TituloSecao id="sobre-contato">
-        <span>sugestões, erros, ideias</span>Fale comigo
-      </TituloSecao>
+      <TituloSecao id="sobre-contato">Fale comigo</TituloSecao>
       <Texto>
         Achou um erro numa oração ou numa data? Tem uma ideia para o caderno?
         Pode mandar.
@@ -592,9 +529,8 @@ const Sobre = () => (
     </Secao>
 
     <Secao aria-labelledby="sobre-loja">
-      <TituloSecao id="sobre-loja">
-        <span>aproveitando o espaço</span>A minha loja
-      </TituloSecao>
+      <TituloSecao id="sobre-loja">A minha loja</TituloSecao>
+      <Legenda>Aproveitando o espaço.</Legenda>
       <Texto>
         Eu também tenho uma loja de roupa católica, a Santus. Se quiser comprar
         alguma coisa, pode ir lá dar uma olhada. Vou ficar muito feliz.

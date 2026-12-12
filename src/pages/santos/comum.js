@@ -86,7 +86,7 @@ export function CascaDoSanto({ santo, children }) {
           title={santo.nome}
           description={`${santo.resumo} História, escritos, lugares, novena e oração.`}
           image={santo.imagem}
-          url={`${SITE}/santos/${santo.slug}`}
+          url={`${SITE}/santos/${santo.slug}/`}
           structuredData={{
             '@context': 'https://schema.org',
             '@type': 'Person',
@@ -129,8 +129,10 @@ const BotaoCopiar = styled.button`
   border: 1px solid currentColor;
   opacity: 0.85;
 
-  &:hover {
-    opacity: 1;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      opacity: 1;
+    }
   }
 `;
 
@@ -185,8 +187,10 @@ const ListaOutros = styled.nav`
     font-weight: 600;
   }
 
-  a:hover {
-    color: ${({ theme }) => theme.colors.titleColor};
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      color: ${({ theme }) => theme.colors.titleColor};
+    }
   }
 `;
 

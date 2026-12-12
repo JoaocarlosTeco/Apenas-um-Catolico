@@ -1,74 +1,18 @@
-import React, { useId, useState } from 'react';
+import React, { useState } from 'react';
 import styled, { keyframes } from 'styled-components';
-import { PiArrowCounterClockwise, PiArrowRight } from 'react-icons/pi';
+import { PiArrowCounterClockwise, PiArrowRight, PiCheck } from 'react-icons/pi';
+import { toque, versalete } from '../styles/pagina';
+import {
+  DIAS_DA_SEMANA as DIAS,
+  MISTERIOS,
+  MISTERIOS_DO_DIA as DO_DIA,
+} from '../data/terco';
 
 // Terço interativo: mostra os mistérios do dia e conta as Ave-Marias de cada dezena.
-// Distribuição dos mistérios pela semana como na carta Rosarium Virginis Mariae (2002).
+// Os mistérios e a distribuição pela semana ficam em src/data/terco.js, junto do terço guiado.
 // As contas rezadas acendem em ouro. Tudo que se mexe (e a vibração) para quando
 // o sistema pede menos movimento.
-
-const MISTERIOS = {
-  gozosos: {
-    nome: 'Gozosos',
-    lista: [
-      'A Anunciação do anjo a Maria',
-      'A visita de Maria a Isabel',
-      'O nascimento de Jesus em Belém',
-      'A apresentação de Jesus no Templo',
-      'Jesus encontrado no Templo',
-    ],
-  },
-  luminosos: {
-    nome: 'Luminosos',
-    lista: [
-      'O Batismo de Jesus no Jordão',
-      'As bodas de Caná',
-      'O anúncio do Reino de Deus',
-      'A Transfiguração',
-      'A instituição da Eucaristia',
-    ],
-  },
-  dolorosos: {
-    nome: 'Dolorosos',
-    lista: [
-      'A agonia de Jesus no Horto',
-      'A flagelação',
-      'A coroação de espinhos',
-      'Jesus carrega a cruz',
-      'A crucifixão e morte de Jesus',
-    ],
-  },
-  gloriosos: {
-    nome: 'Gloriosos',
-    lista: [
-      'A Ressurreição de Jesus',
-      'A Ascensão de Jesus ao Céu',
-      'A vinda do Espírito Santo',
-      'A Assunção de Maria',
-      'A coroação de Maria no Céu',
-    ],
-  },
-};
-
-// domingo = 0
-const DO_DIA = [
-  'gloriosos',
-  'gozosos',
-  'dolorosos',
-  'gloriosos',
-  'luminosos',
-  'dolorosos',
-  'gozosos',
-];
-const DIAS = [
-  'domingo',
-  'segunda-feira',
-  'terça-feira',
-  'quarta-feira',
-  'quinta-feira',
-  'sexta-feira',
-  'sábado',
-];
+// O desenho segue o traço fino das medalhas: fio e contas em contorno, ouro liso na conta rezada.
 
 // Ouro velho do missal
 const OURO = '#C9A54C';
@@ -190,20 +134,22 @@ const surgir = keyframes`
 
 const Caixa = styled.div`
   border-radius: 4px;
-  padding: 20px;
+  padding: var(--esp-5) var(--esp-5) var(--esp-6);
   background: ${({ theme }) => theme.colors.cardBackground};
   border: 1px solid ${({ theme }) => theme.colors.borderColor};
 
   @media (min-width: 768px) {
-    padding: 28px;
+    padding: var(--esp-6) var(--esp-7) var(--esp-7);
   }
 `;
 
+// As quatro séries de mistérios, como as abas da liturgia: texto e um fio embaixo
 const Grupos = styled.div`
   display: flex;
-  gap: 8px;
+  gap: 22px;
   overflow-x: auto;
-  margin-bottom: 20px;
+  margin-bottom: var(--esp-6);
+  border-bottom: 1px solid ${({ theme }) => theme.colors.borderColor};
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -214,23 +160,37 @@ const Grupos = styled.div`
 const Grupo = styled.button`
   flex: 0 0 auto;
   min-height: 44px;
-  padding: 0 14px;
-  border-radius: 3px;
-  font-size: 0.85rem;
+  margin-bottom: -1px;
+  font-size: 0.95rem;
   font-weight: 600;
-  border: 1px solid
-    ${({ $ativo, $cor, theme }) => ($ativo ? $cor : theme.colors.borderColor)};
-  background: ${({ $ativo, $cor }) => ($ativo ? $cor : 'transparent')};
-  color: ${({ $ativo, theme }) => ($ativo ? '#fff' : theme.colors.text)};
+  white-space: nowrap;
+  color: ${({ $ativo, theme }) =>
+    $ativo ? theme.colors.titleColor : theme.colors.textSecondary};
+  border-bottom: 2px solid
+    ${({ $ativo, $brilho }) => ($ativo ? $brilho : 'transparent')};
+  transition:
+    color var(--tempo) var(--curva),
+    border-color var(--tempo) var(--curva);
+
+  i {
+    margin-left: 6px;
+    font-family: ${({ theme }) => theme.fonts.heading};
+    font-size: 1.05em;
+    font-weight: 500;
+    color: ${({ theme }) => theme.colors.textSecondary};
+  }
 `;
 
 const Corpo = styled.div`
   display: grid;
-  gap: 24px;
-  align-items: center;
+  gap: var(--esp-2);
+  align-items: start;
+  text-align: center;
 
   @media (min-width: 640px) {
     grid-template-columns: 220px 1fr;
+    gap: var(--esp-7);
+    text-align: left;
   }
 `;
 
@@ -244,6 +204,7 @@ const Anel = styled.svg`
   max-width: 220px;
   margin: 0 auto;
   display: block;
+  color: ${({ theme }) => theme.colors.titleColor};
 
   .conta,
   .conta circle,
@@ -252,13 +213,19 @@ const Anel = styled.svg`
     transform-origin: center;
   }
 
+  /* o miolo tem a cor do papel, para o fio não atravessar a conta */
+  .miolo {
+    fill: ${({ theme }) => theme.colors.cardBackground};
+  }
+
   .contorno {
     fill: none;
     stroke: ${({ $cor }) => $cor};
-    stroke-width: 2.5;
+    stroke-width: 1.4;
   }
 
   .ouro {
+    fill: ${OURO};
     opacity: 0;
     transform: scale(0.5);
   }
@@ -266,8 +233,24 @@ const Anel = styled.svg`
   .halo {
     fill: none;
     stroke: ${OURO};
-    stroke-width: 2;
+    stroke-width: 1.2;
     opacity: 0;
+  }
+
+  .numero {
+    font-family: ${({ theme }) => theme.fonts.heading};
+    font-size: 40px;
+    font-weight: 600;
+    fill: currentColor;
+  }
+
+  .rotulo {
+    font-family: ${({ theme }) => theme.fonts.heading};
+    font-size: 15px;
+    font-weight: 600;
+    font-variant: small-caps;
+    letter-spacing: 0.08em;
+    fill: ${({ theme }) => theme.colors.textSecondary};
   }
 
   /* conta rezada: acesa em ouro */
@@ -282,23 +265,23 @@ const Anel = styled.svg`
 
   /* conta da vez: sem movimento, fica um anel fixo em volta */
   .conta[data-atual='true'] .halo {
-    opacity: 0.55;
+    opacity: 0.6;
     transform: scale(1.5);
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .ouro {
       transition:
-        opacity 0.35s ease,
-        transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        opacity var(--tempo) var(--curva),
+        transform var(--tempo-lento) var(--curva);
     }
 
     .contorno {
-      transition: stroke 0.35s ease;
+      transition: stroke var(--tempo) var(--curva);
     }
 
     .conta[data-acesa='true'] {
-      animation: ${acender} 0.45s ease-out;
+      animation: ${acender} 0.45s var(--curva);
     }
 
     .conta[data-atual='true'] .contorno {
@@ -348,7 +331,7 @@ const Faisca = styled.span`
   position: absolute;
   display: block;
   opacity: 0;
-  animation: ${subir} 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  animation: ${subir} 1.2s var(--curva) forwards;
 
   svg {
     display: block;
@@ -357,82 +340,145 @@ const Faisca = styled.span`
   }
 `;
 
-const Mensagem = styled.span`
-  display: block;
-  margin-bottom: 4px;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.2rem;
-  font-weight: 600;
-  line-height: 1.35;
-  color: ${({ theme }) => theme.colors.titleColor};
-
-  @media (prefers-reduced-motion: no-preference) {
-    animation: ${surgir} 0.6s ease-out 0.3s backwards;
-  }
-`;
-
-const Lista = styled.ol`
-  list-style: none;
-  display: grid;
-  gap: 6px;
-  margin-bottom: 18px;
-
-  li {
+// O mistério da vez em letra de título e, embaixo, o que rezar agora.
+// As alturas mínimas seguram o botão no lugar enquanto a pessoa toca dez vezes.
+const Vez = styled.div`
+  h3 {
     display: flex;
-    gap: 10px;
-    align-items: baseline;
-    font-size: 0.95rem;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 2.4em;
+    font-family: ${({ theme }) => theme.fonts.heading};
+    font-size: var(--tipo-item);
+    font-weight: 600;
+    line-height: 1.2;
+    color: ${({ theme }) => theme.colors.titleColor};
+  }
+
+  p {
+    min-height: 3.2em;
+    margin-top: var(--esp-2);
+    font-size: var(--tipo-corpo);
+    line-height: 1.6;
     color: ${({ theme }) => theme.colors.textSecondary};
   }
 
-  li[data-atual='true'] {
-    color: ${({ theme }) => theme.colors.titleColor};
-    font-weight: 700;
+  @media (prefers-reduced-motion: no-preference) {
+    h3[data-fim='true'] {
+      animation: ${surgir} 0.6s var(--curva) 0.3s backwards;
+    }
   }
 
-  li[data-feito='true'] {
-    text-decoration: line-through;
-    opacity: 0.6;
+  @media (min-width: 640px) {
+    h3 {
+      justify-content: flex-start;
+      min-height: 0;
+      font-size: 1.6rem;
+    }
   }
-
-  span {
-    font-size: 0.75rem;
-    font-weight: 700;
-    min-width: 18px;
-  }
-`;
-
-const Orientacao = styled.p`
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  margin-bottom: 14px;
-  min-height: 2.9em;
 `;
 
 const Botoes = styled.div`
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-1);
+  margin-top: var(--esp-3);
+
+  @media (min-width: 640px) {
+    flex-direction: row;
+    gap: var(--esp-5);
+  }
 `;
 
 const Botao = styled.button`
+  ${toque}
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  min-height: 48px;
-  padding: 0 22px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 24px;
   border-radius: 3px;
-  font-weight: 700;
-  font-size: 1rem;
-  background: ${({ $cor, $leve }) => ($leve ? 'transparent' : $cor)};
-  color: ${({ $leve, theme }) => ($leve ? theme.colors.text : '#fff')};
-  border: 1px solid
-    ${({ $cor, $leve, theme }) => ($leve ? theme.colors.borderColor : $cor)};
+  font-size: 1.02rem;
+  font-weight: 600;
+  background: ${({ $cor }) => $cor};
+  color: #fff;
+  touch-action: manipulation;
+  user-select: none;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      filter: brightness(1.08);
+    }
+  }
+
+  @media (min-width: 640px) {
+    width: auto;
+  }
 `;
 
-// Uma conta: o anel da vez (atrás), o ouro que acende e o contorno
-const Conta = ({ x, y, r, ordem, acesa, atual = false, ouro }) => (
+const BotaoLeve = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 0.95rem;
+  color: ${({ theme }) => theme.colors.textSecondary};
+`;
+
+// Os cinco mistérios da série, para a pessoa saber onde está
+const Lista = styled.ol`
+  list-style: none;
+  margin-top: var(--esp-5);
+  text-align: left;
+  border-top: 1px solid ${({ theme }) => theme.colors.borderColor};
+
+  li {
+    display: grid;
+    grid-template-columns: 2em 1fr;
+    align-items: baseline;
+    padding: 9px 0;
+    border-bottom: 1px solid ${({ theme }) => theme.colors.borderColor};
+    font-size: var(--tipo-nota);
+    line-height: 1.4;
+    color: ${({ theme }) => theme.colors.textSecondary};
+  }
+
+  li > span {
+    ${versalete}
+    font-size: 1.05em;
+    color: ${({ $brilho }) => $brilho};
+  }
+
+  li > span svg {
+    display: block;
+    transform: translateY(2px);
+  }
+
+  li[data-atual='true'] {
+    font-weight: 600;
+    color: ${({ theme }) => theme.colors.titleColor};
+  }
+`;
+
+const Sugestao = styled.p`
+  margin-top: var(--esp-4);
+  font-size: var(--tipo-nota);
+  font-style: italic;
+  line-height: 1.5;
+  text-align: center;
+  color: ${({ theme }) => theme.colors.textSecondary};
+
+  @media (min-width: 640px) {
+    text-align: left;
+  }
+`;
+
+// Uma conta: o anel da vez (atrás), o miolo, o ouro que acende e o contorno
+const Conta = ({ x, y, r, ordem, acesa, atual = false }) => (
   <g
     className="conta"
     data-acesa={acesa}
@@ -440,7 +486,8 @@ const Conta = ({ x, y, r, ordem, acesa, atual = false, ouro }) => (
     style={{ '--ordem': ordem }}
   >
     <circle className="halo" cx={x} cy={y} r={r} />
-    <circle className="ouro" cx={x} cy={y} r={r} fill={ouro} />
+    <circle className="miolo" cx={x} cy={y} r={r} />
+    <circle className="ouro" cx={x} cy={y} r={r} />
     <circle className="contorno" cx={x} cy={y} r={r} />
   </g>
 );
@@ -451,8 +498,6 @@ const Terco = ({ cor, brilho }) => {
   const [misterio, setMisterio] = useState(0);
   const [contas, setContas] = useState(0);
   const terminou = misterio === 5;
-  // id do degradê de ouro, único mesmo com dois terços na página
-  const idOuro = `terco-ouro-${useId().replace(/:/g, '')}`;
 
   const recomecar = (novoGrupo = grupo) => {
     setGrupo(novoGrupo);
@@ -481,22 +526,14 @@ const Terco = ({ cor, brilho }) => {
     return { x: 110 + Math.cos(a) * 84, y: 110 + Math.sin(a) * 84 };
   });
 
-  let orientacao;
+  let passo;
   if (terminou)
-    orientacao = (
-      <>
-        <Mensagem>
-          Terço concluído. Que Nossa Senhora interceda por você.
-        </Mensagem>{' '}
-        Termine com a Salve-Rainha e entregue a ela as suas intenções.
-      </>
-    );
-  else if (contas === 0)
-    orientacao = `${misterio + 1}º mistério: ${dados.lista[misterio]}. Reze um Pai-Nosso e comece as Ave-Marias.`;
-  else if (contas < 10)
-    orientacao = `${dados.lista[misterio]}. Ave-Maria ${contas} de 10.`;
+    passo =
+      'Que Nossa Senhora interceda por você. Termine com a Salve-Rainha e entregue a ela as suas intenções.';
+  else if (contas === 0) passo = 'Reze um Pai-Nosso e comece as Ave-Marias.';
+  else if (contas < 10) passo = `Ave-Maria ${contas} de 10.`;
   else
-    orientacao =
+    passo =
       'Dezena completa. Reze o Glória ao Pai e siga para o próximo mistério.';
 
   return (
@@ -506,35 +543,28 @@ const Terco = ({ cor, brilho }) => {
           <Grupo
             key={id}
             type="button"
-            $cor={cor}
+            $brilho={brilho}
             $ativo={id === grupo}
             aria-pressed={id === grupo}
             onClick={() => recomecar(id)}
           >
             {m.nome}
-            {id === DO_DIA[hoje] ? ' (hoje)' : ''}
+            {id === DO_DIA[hoje] && <i>hoje</i>}
           </Grupo>
         ))}
       </Grupos>
 
       <Corpo>
         <MolduraAnel>
-          <Anel viewBox="0 0 220 220" aria-hidden="true" $cor={cor}>
-            <defs>
-              <radialGradient id={idOuro} cx="38%" cy="34%" r="70%">
-                <stop offset="0%" stopColor={OURO_CLARO} />
-                <stop offset="60%" stopColor={OURO} />
-                <stop offset="100%" stopColor={OURO_ESCURO} />
-              </radialGradient>
-            </defs>
+          <Anel viewBox="0 0 220 232" aria-hidden="true" $cor={cor}>
             <circle
               cx="110"
               cy="110"
               r="84"
               fill="none"
               stroke={brilho}
-              strokeWidth="1.5"
-              opacity="0.6"
+              strokeWidth="1"
+              opacity="0.75"
             />
             {/* dezena completa (ou terço concluído): auréola e brilho correndo o fio */}
             {(contas === 10 || terminou) && (
@@ -559,7 +589,7 @@ const Terco = ({ cor, brilho }) => {
                   r="84"
                   fill="none"
                   stroke={OURO_CLARO}
-                  strokeWidth="4"
+                  strokeWidth="3"
                   strokeLinecap="round"
                   strokeDasharray={`${RASTRO} ${FIO - RASTRO}`}
                   opacity="0"
@@ -570,49 +600,34 @@ const Terco = ({ cor, brilho }) => {
               <Conta
                 x={110}
                 y={26}
-                r={11}
+                r={10.5}
                 ordem={0}
                 acesa={contas > 0 || terminou}
-                ouro={`url(#${idOuro})`}
               />
               {contasAnel.map((p, i) => (
                 <Conta
                   key={i}
                   x={p.x}
                   y={p.y}
-                  r={8.5}
+                  r={8}
                   ordem={i + 1}
                   acesa={i < contas || terminou}
                   atual={!terminou && i === contas}
-                  ouro={`url(#${idOuro})`}
                 />
               ))}
             </g>
-            <text
-              x="110"
-              y="104"
-              textAnchor="middle"
-              fontSize="34"
-              fontWeight="700"
-              fill={cor}
-              fontFamily="'Cormorant Garamond', Georgia, serif"
-            >
+            <text className="numero" x="110" y="112" textAnchor="middle">
               {terminou ? '5/5' : `${misterio + 1}º`}
             </text>
-            <text
-              x="110"
-              y="128"
-              textAnchor="middle"
-              fontSize="13"
-              fill={cor}
-              fontFamily="Inter, sans-serif"
-            >
+            <text className="rotulo" x="110" y="134" textAnchor="middle">
               {terminou ? 'mistérios' : 'mistério'}
             </text>
+            {/* a cruz pendurada no fio, em traço fino com as pontas arrematadas */}
             <path
-              d="M110 194 V218 M101 203 H119"
+              d="M110 194V226M100.5 205H119.5M107.8 226H112.2M100.5 202.8V207.2M119.5 202.8V207.2"
+              fill="none"
               stroke={brilho}
-              strokeWidth="3"
+              strokeWidth="1.4"
               strokeLinecap="round"
             />
           </Anel>
@@ -643,19 +658,12 @@ const Terco = ({ cor, brilho }) => {
         </MolduraAnel>
 
         <div>
-          <Lista>
-            {dados.lista.map((nome, i) => (
-              <li
-                key={nome}
-                data-atual={i === misterio}
-                data-feito={i < misterio}
-              >
-                <span>{i + 1}º</span>
-                {nome}
-              </li>
-            ))}
-          </Lista>
-          <Orientacao aria-live="polite">{orientacao}</Orientacao>
+          <Vez aria-live="polite">
+            <h3 data-fim={terminou}>
+              {terminou ? 'Terço concluído' : dados.lista[misterio].nome}
+            </h3>
+            <p>{passo}</p>
+          </Vez>
           <Botoes>
             {!terminou && contas < 10 && (
               <Botao type="button" $cor={cor} onClick={rezar}>
@@ -669,20 +677,27 @@ const Terco = ({ cor, brilho }) => {
               </Botao>
             )}
             {(misterio > 0 || contas > 0) && (
-              <Botao type="button" $cor={cor} $leve onClick={() => recomecar()}>
+              <BotaoLeve type="button" onClick={() => recomecar()}>
                 <PiArrowCounterClockwise aria-hidden="true" /> Recomeçar
-              </Botao>
+              </BotaoLeve>
             )}
           </Botoes>
+          <Lista $brilho={brilho}>
+            {dados.lista.map(({ nome }, i) => (
+              <li key={nome} data-atual={i === misterio}>
+                <span>
+                  {i < misterio ? <PiCheck aria-label="rezado" /> : `${i + 1}º`}
+                </span>
+                {nome}
+              </li>
+            ))}
+          </Lista>
+          <Sugestao>
+            Hoje é {DIAS[hoje]}: a Igreja sugere os mistérios{' '}
+            {MISTERIOS[DO_DIA[hoje]].nome.toLowerCase()}.
+          </Sugestao>
         </div>
       </Corpo>
-      <Orientacao
-        as="small"
-        style={{ display: 'block', marginTop: 16, minHeight: 0 }}
-      >
-        Hoje é {DIAS[hoje]}: a Igreja sugere os mistérios{' '}
-        {MISTERIOS[DO_DIA[hoje]].nome.toLowerCase()}.
-      </Orientacao>
     </Caixa>
   );
 };

@@ -3,6 +3,7 @@ import {
   datasMoveis,
   pascoa,
   primeiroDomingoDoAdvento,
+  comArtigo,
   proximasCelebracoes,
   sagradaFamilia,
   segmentosDoAno,
@@ -85,5 +86,17 @@ describe('roda do ano e próximas celebrações', () => {
     const lista = proximasCelebracoes(dia('2026-11-05'), 3);
     expect(lista.map(c => c.nome)).toEqual(['Cristo Rei', '1º Domingo do Advento', 'Imaculada Conceição']);
     expect(lista[0].faltam).toBe(17);
+  });
+});
+
+describe('nome da celebração depois de "para"', () => {
+  it('põe o artigo só onde o português pede', () => {
+    expect(comArtigo('Natal do Senhor')).toBe('o Natal do Senhor');
+    expect(comArtigo('Sagrada Família')).toBe('a Sagrada Família');
+    expect(comArtigo('Fiéis Defuntos')).toBe('os Fiéis Defuntos');
+    expect(comArtigo('1º Domingo do Advento')).toBe('o 1º Domingo do Advento');
+    expect(comArtigo('São José')).toBe('São José');
+    expect(comArtigo('Pentecostes')).toBe('Pentecostes');
+    expect(comArtigo('Santa Maria, Mãe de Deus')).toBe('Santa Maria, Mãe de Deus');
   });
 });

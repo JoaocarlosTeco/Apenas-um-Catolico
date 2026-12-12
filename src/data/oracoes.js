@@ -89,7 +89,7 @@ export const oracoes = [
     texto: `Pelo sinal da Santa Cruz,
 livrai-nos, Deus, nosso Senhor,
 dos nossos inimigos.
-Em nome do Pai, e do Filho
+Em nome do Pai e do Filho
 e do Espírito Santo.
 Amém.`,
     origem:
@@ -334,6 +334,95 @@ Amém.`,
       'Conhecida em latim como Memorare, é tradicionalmente atribuída a São Bernardo de Claraval. Foi muito difundida no século XVII pelo padre francês Claude Bernard.',
   },
   {
+    id: 'ladainha-de-nossa-senhora',
+    titulo: 'Ladainha de Nossa Senhora',
+    categoria: 'marianas',
+    apelidos: ['Ladainha lauretana', 'Ladainha de Loreto', 'Litania'],
+    texto: `Senhor, tende piedade de nós.
+Jesus Cristo, tende piedade de nós.
+Senhor, tende piedade de nós.
+Jesus Cristo, ouvi-nos.
+Jesus Cristo, atendei-nos.
+
+Pai celeste que sois Deus, tende piedade de nós.
+Filho, Redentor do mundo, que sois Deus, tende piedade de nós.
+Espírito Santo, que sois Deus, tende piedade de nós.
+Santíssima Trindade, que sois um só Deus, tende piedade de nós.
+
+Santa Maria, rogai por nós.
+Santa Mãe de Deus,
+Santa Virgem das virgens,
+Mãe de Jesus Cristo,
+Mãe da Igreja,
+Mãe de misericórdia,
+Mãe da divina graça,
+Mãe da esperança,
+Mãe puríssima,
+Mãe castíssima,
+Mãe imaculada,
+Mãe intacta,
+Mãe amável,
+Mãe admirável,
+Mãe do bom conselho,
+Mãe do Criador,
+Mãe do Salvador,
+
+Virgem prudentíssima,
+Virgem venerável,
+Virgem louvável,
+Virgem poderosa,
+Virgem clemente,
+Virgem fiel,
+
+Espelho de justiça,
+Sede da Sabedoria,
+Causa da nossa alegria,
+Vaso espiritual,
+Vaso honorífico,
+Vaso insigne de devoção,
+Rosa mística,
+Torre de Davi,
+Torre de marfim,
+Casa de ouro,
+Arca da aliança,
+Porta do céu,
+Estrela da manhã,
+Saúde dos enfermos,
+Refúgio dos pecadores,
+Socorro dos migrantes,
+Consoladora dos aflitos,
+Auxílio dos cristãos,
+
+Rainha dos Anjos,
+Rainha dos Patriarcas,
+Rainha dos Profetas,
+Rainha dos Apóstolos,
+Rainha dos Mártires,
+Rainha dos Confessores,
+Rainha das Virgens,
+Rainha de todos os Santos,
+Rainha concebida sem pecado original,
+Rainha assunta ao céu,
+Rainha do sacratíssimo Rosário,
+Rainha da família,
+Rainha da paz.
+
+Cordeiro de Deus, que tirais os pecados do mundo,
+perdoai-nos, Senhor.
+Cordeiro de Deus, que tirais os pecados do mundo,
+ouvi-nos, Senhor.
+Cordeiro de Deus, que tirais os pecados do mundo,
+tende piedade de nós.
+
+V. Rogai por nós, santa Mãe de Deus.
+R. Para que sejamos dignos das promessas de Cristo.`,
+    origem:
+      'Também chamada Ladainha Lauretana, por causa do santuário de Loreto, na Itália, onde já era cantada no século XVI. O papa Sisto V a aprovou em 1587, e os papas foram acrescentando invocações: as mais recentes, de 2020, são “Mãe de misericórdia”, “Mãe da esperança” e “Socorro dos migrantes”. A redação é a tradicional, como costuma ser rezada no Brasil.',
+    comoRezar:
+      'Depois de “Santa Maria”, responde-se “rogai por nós” a cada invocação. É costume rezá-la ao fim do terço, logo depois da Salve-Rainha.',
+    link: { para: '/terco', rotulo: 'Rezar o terço' },
+  },
+  {
     id: 'magnificat',
     titulo: 'Magnificat',
     categoria: 'marianas',
@@ -384,7 +473,7 @@ e gozemos sempre da sua consolação.
 Por Cristo, Senhor nosso.
 Amém.`,
     origem:
-      'Vem da antiga antífona latina Veni, Sancte Spiritus. O versículo “Enviai o vosso Espírito” retoma o Salmo 104(103),30.',
+      'Vem da antiga antífona latina Veni, Sancte Spiritus. O versículo “Enviai o vosso Espírito” retoma o Salmo 103(104),30.',
     comoRezar: 'É costume rezá-la antes de estudar, de uma decisão importante ou de começar uma reunião.',
   },
 

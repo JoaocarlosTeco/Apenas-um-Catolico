@@ -1,8 +1,10 @@
 import React from 'react';
 import styled, { css, keyframes, useTheme } from 'styled-components';
+import { Link } from 'react-router-dom';
 import { PiArrowRight } from 'react-icons/pi';
 import BotaoMusica from '../../components/BotaoMusica';
 import Terco from '../../components/Terco';
+import { ComReferencias } from '../../components/RefBiblia';
 import Novena from '../../components/Novena';
 import { EmblemaMaria } from '../../components/Emblemas';
 import { Nuvens } from '../../components/Ambiente';
@@ -442,7 +444,9 @@ const Palavra = ({ frase, centro = false }) => (
     <blockquote>
       <p>“{semPartir(frase.texto)}”</p>
     </blockquote>
-    <figcaption>{frase.fonte}</figcaption>
+    <figcaption>
+      <ComReferencias texto={frase.fonte} />
+    </figcaption>
   </Citacao>
 );
 
@@ -653,6 +657,27 @@ const Moldura = styled.div`
   padding: 7px;
   border: 1px solid ${({ theme }) => tinta(theme, OURO, 60)};
   border-radius: 4px;
+`;
+
+const LinkDoTerco = styled(Link)`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 780px;
+  margin: 12px auto 0;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  text-align: center;
+  color: ${({ theme }) => theme.colors.accent};
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+
+  svg {
+    flex: 0 0 auto;
+  }
 `;
 
 /* ---------- Nas imagens: a medalha no centro ---------- */
@@ -1074,7 +1099,9 @@ const Conteudo = ({ santo }) => {
           <blockquote>
             <p>“{santo.frase.texto}”</p>
           </blockquote>
-          <figcaption>{santo.frase.autor}</figcaption>
+          <figcaption>
+            <ComReferencias texto={santo.frase.autor} />
+          </figcaption>
         </Frase>
 
         <Dados>
@@ -1105,7 +1132,9 @@ const Conteudo = ({ santo }) => {
         <Vida>
           {pares.map(({ paragrafo, frase }, i) => (
             <Par key={paragrafo.slice(0, 24)}>
-              <Paragrafo $abre={i === 0}>{tipografia(paragrafo)}</Paragrafo>
+              <Paragrafo $abre={i === 0}>
+                <ComReferencias texto={tipografia(paragrafo)} />
+              </Paragrafo>
               {frase && <Palavra frase={frase} />}
             </Par>
           ))}
@@ -1138,7 +1167,9 @@ const Conteudo = ({ santo }) => {
                     {item.ano > 0 && <Ano>{item.ano}</Ano>}{' '}
                     <Lugar>{item.lugar}</Lugar>
                   </h3>
-                  <p>{tipografia(item.texto)}</p>
+                  <p>
+                    <ComReferencias texto={tipografia(item.texto)} />
+                  </p>
                 </Aparicao>
               ))}
             </Linha>
@@ -1161,7 +1192,11 @@ const Conteudo = ({ santo }) => {
                 {item.data && <DataTitulo>{item.data}</DataTitulo>}
                 <Invocacao>{INVOCACOES[item.titulo] || item.titulo}</Invocacao>
                 <Resposta>rogai por nós</Resposta>
-                {item.texto && <Nota>{tipografia(item.texto)}</Nota>}
+                {item.texto && (
+                  <Nota>
+                    <ComReferencias texto={tipografia(item.texto)} />
+                  </Nota>
+                )}
               </li>
             ))}
           </Ladainha>
@@ -1179,6 +1214,10 @@ const Conteudo = ({ santo }) => {
           <Moldura>
             <Terco cor={corInterativa} brilho={OURO} />
           </Moldura>
+          <LinkDoTerco to="/terco">
+            Rezar o terço completo, com a oração de cada conta na tela
+            <PiArrowRight aria-hidden="true" />
+          </LinkDoTerco>
         </Secao>
       )}
 
@@ -1209,7 +1248,9 @@ const Conteudo = ({ santo }) => {
                   {completa && <Fio $lado={lugar.lado} aria-hidden="true" />}
                   <div>
                     <h3>{item.simbolo}</h3>
-                    <p>{tipografia(item.significado)}</p>
+                    <p>
+                      <ComReferencias texto={tipografia(item.significado)} />
+                    </p>
                   </div>
                 </Simbolo>
               );
@@ -1227,7 +1268,9 @@ const Conteudo = ({ santo }) => {
             {santo.linhaDoTempo.map(marco => (
               <Tabua key={marco.ano}>
                 <strong>{marco.ano}</strong>
-                <span>{tipografia(marco.texto)}</span>
+                <span>
+                  <ComReferencias texto={tipografia(marco.texto)} />
+                </span>
               </Tabua>
             ))}
           </Tabuas>
@@ -1242,7 +1285,9 @@ const Conteudo = ({ santo }) => {
               <li key={lugar.nome}>
                 <h3>{lugar.nome}</h3>
                 <Cidade>{lugar.cidade}</Cidade>
-                <p>{tipografia(lugar.texto)}</p>
+                <p>
+                  <ComReferencias texto={tipografia(lugar.texto)} />
+                </p>
               </li>
             ))}
           </Santuarios>
@@ -1257,7 +1302,9 @@ const Conteudo = ({ santo }) => {
               <li key={livro.titulo}>
                 <h3>{livro.titulo}</h3>
                 <Autor>{livro.autor}</Autor>
-                <p>{tipografia(livro.texto)}</p>
+                <p>
+                  <ComReferencias texto={tipografia(livro.texto)} />
+                </p>
               </li>
             ))}
           </Livros>

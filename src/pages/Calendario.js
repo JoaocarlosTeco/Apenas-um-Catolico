@@ -9,6 +9,7 @@ import { santoPorSlug } from '../data/santos';
 import {
   TEMPOS,
   diasEntre,
+  comArtigo,
   proximasCelebracoes,
 } from '../services/anoLiturgico';
 import {
@@ -18,6 +19,7 @@ import {
   diaLiturgico,
   semanasDoMes,
 } from '../services/calendarioLiturgico';
+import { Pagina, Topo, Titulo, Subtitulo } from '../styles/pagina';
 
 // Calendário de parede: o mês em grade, cada dia com o fundo na cor litúrgica,
 // marquinhas nas solenidades, festas e memórias, e o dia escolhido aberto ao lado.
@@ -91,83 +93,32 @@ const rubrica = theme => (theme.modo === 'escuro' ? '#e08a72' : '#9b2d20');
 
 /* ---------- Página ---------- */
 
-const Pagina = styled.div`
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 96px 16px 72px;
+// "Faltam tantos dias" escrito por extenso, numa frase só, logo abaixo do título
+const juntar = lista =>
+  lista.length > 1
+    ? `${lista.slice(0, -1).join(', ')} e ${lista[lista.length - 1]}`
+    : lista[0];
 
-  @media (min-width: 768px) {
-    padding-top: 120px;
+function fraseDasProximas(proximas) {
+  const frases = [];
+  const hoje = proximas.filter(p => p.faltam === 0);
+  const amanha = proximas.filter(p => p.faltam === 1);
+  const depois = proximas.filter(p => p.faltam > 1);
+  if (hoje.length)
+    frases.push(`Hoje celebramos ${juntar(hoje.map(p => comArtigo(p.nome)))}.`);
+  if (amanha.length)
+    frases.push(`Amanhã, ${juntar(amanha.map(p => comArtigo(p.nome)))}.`);
+  if (depois.length) {
+    const [primeira, ...outras] = depois;
+    frases.push(
+      `Faltam ${juntar([
+        `${primeira.faltam} dias para ${comArtigo(primeira.nome)}`,
+        ...outras.map(p => `${p.faltam} para ${comArtigo(p.nome)}`),
+      ])}.`
+    );
   }
-`;
-
-const Topo = styled.header`
-  text-align: center;
-  margin-bottom: 28px;
-`;
-
-const Sobretitulo = styled.p`
-  font-family: ${({ theme }) => theme.fonts.heading};
-  font-size: 1.1rem;
-  font-weight: 600;
-  font-variant: small-caps;
-  letter-spacing: 0.08em;
-  color: ${({ theme }) => theme.colors.accent};
-  margin-bottom: 4px;
-`;
-
-const Titulo = styled.h1`
-  font-size: clamp(2.3rem, 8vw, 3.2rem);
-  line-height: 1.05;
-  color: ${({ theme }) => theme.colors.titleColor};
-`;
-
-// "Faltam tantos dias": uma linha que rola de lado no celular
-const Contagens = styled.ul`
-  list-style: none;
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  margin: 18px -16px 0;
-  padding: 0 16px 4px;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
-  @media (min-width: 768px) {
-    justify-content: center;
-    flex-wrap: wrap;
-    margin: 18px 0 0;
-    padding: 0;
-  }
-
-  li {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: baseline;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid ${({ theme }) => theme.colors.borderColor};
-    background: ${({ theme }) => theme.colors.cardBackground};
-    font-size: 0.98rem;
-    white-space: nowrap;
-    color: ${({ theme }) => theme.colors.text};
-  }
-
-  b {
-    font-family: ${({ theme }) => theme.fonts.heading};
-    font-size: 1.15rem;
-    color: ${({ theme }) => theme.colors.titleColor};
-  }
-
-  span {
-    font-style: italic;
-    color: ${({ theme }) => theme.colors.textSecondary};
-  }
-`;
+  return frases.join(' ');
+}
 
 const Layout = styled.div`
   display: grid;
@@ -185,7 +136,7 @@ const Layout = styled.div`
 const Folha = styled.section`
   position: relative;
   padding: 26px 12px 16px;
-  border-radius: 14px;
+  border-radius: 4px;
   background: ${({ theme }) => theme.colors.cardBackground};
   border: 1px solid ${({ theme }) => theme.colors.borderColor};
 
@@ -252,8 +203,10 @@ const Seta = styled.button`
   color: ${({ theme }) => theme.colors.titleColor};
   transition: background 0.2s ease;
 
-  &:hover {
-    background: ${({ theme }) => theme.colors.sky};
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: ${({ theme }) => theme.colors.sky};
+    }
   }
 
   svg {
@@ -319,11 +272,11 @@ const Grade = styled.div`
   ${({ $direcao }) =>
     $direcao === 1
       ? css`
-          animation: ${mesDaDireita} 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+          animation: ${mesDaDireita} 0.4s var(--curva);
         `
       : $direcao === -1
         ? css`
-            animation: ${mesDaEsquerda} 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            animation: ${mesDaEsquerda} 0.4s var(--curva);
           `
         : ''}
 
@@ -354,7 +307,7 @@ const Celula = styled.button`
   justify-content: flex-start;
   gap: 2px;
   padding-top: 6px;
-  border-radius: 10px;
+  border-radius: 4px;
   background: ${({ $cor, theme }) =>
     `color-mix(in srgb, ${$cor} ${theme.modo === 'escuro' ? 22 : 13}%, ${theme.colors.cardBackground})`};
   color: ${({ theme }) => theme.colors.text};
@@ -362,9 +315,11 @@ const Celula = styled.button`
     transform 0.15s ease,
     background 0.2s ease;
 
-  &:hover {
-    background: ${({ $cor, theme }) =>
-      `color-mix(in srgb, ${$cor} ${theme.modo === 'escuro' ? 32 : 22}%, ${theme.colors.cardBackground})`};
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: ${({ $cor, theme }) =>
+        `color-mix(in srgb, ${$cor} ${theme.modo === 'escuro' ? 32 : 22}%, ${theme.colors.cardBackground})`};
+    }
   }
 
   &:active {
@@ -524,14 +479,16 @@ const Legenda = styled.ul`
 const BotaoHoje = styled.button`
   min-height: 40px;
   padding: 0 16px;
-  border-radius: 999px;
+  border-radius: 3px;
   border: 1px solid ${({ theme }) => theme.colors.borderColor};
   font-size: 0.85rem;
   font-weight: 600;
   color: ${({ theme }) => theme.colors.titleColor};
 
-  &:hover {
-    border-color: currentColor;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: currentColor;
+    }
   }
 
   &:disabled {
@@ -545,11 +502,12 @@ const BotaoHoje = styled.button`
 const Painel = styled.aside`
   position: relative;
   padding: 30px 22px 22px;
-  border-radius: 14px;
+  /* a faixa da cor litúrgica é a cola do bloco: em cima o canto é reto, só o papel arredonda */
+  border-radius: 0 0 4px 4px;
   background: #fbf8f1;
   color: #1f2430;
   border-top: 10px solid ${({ $cor }) => $cor};
-  scroll-margin-top: 88px;
+  scroll-margin-top: calc(88px + var(--seguro-topo));
 
   /* os dois furos de pendurar, como a folhinha da home */
   &::before,
@@ -599,20 +557,17 @@ const CabecaDoDia = styled.div`
     line-height: 0.95;
     color: #14284b;
     transform-origin: 50% 0;
-    animation: ${virarFolha} 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: ${virarFolha} 0.55s var(--curva);
   }
 `;
 
+/* "hoje", "amanhã", "daqui a 3 dias": escrito a tinta, como anotação na folhinha */
 const Selo = styled.span`
-  display: inline-block;
-  margin-top: 8px;
-  padding: 2px 12px;
-  border-radius: 999px;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: #fff;
-  background: #14284b;
+  display: block;
+  margin-top: 6px;
+  font-size: 1.05rem;
+  font-style: italic;
+  color: #5e6370;
 `;
 
 const NomeDoDia = styled.h3`
@@ -703,14 +658,16 @@ const Santinho = styled(Link)`
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 4px;
   border: 1px solid #e6dcc8;
   color: #14284b;
   text-decoration: none;
   transition: border-color 0.2s ease;
 
-  &:hover {
-    border-color: #9c7c38;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: #9c7c38;
+    }
   }
 
   svg {
@@ -732,16 +689,18 @@ const LinkLiturgia = styled(Link)`
   gap: 8px;
   min-height: 46px;
   margin-top: 20px;
-  border-radius: 999px;
+  border-radius: 3px;
   background: #14284b;
   color: #fff;
-  font-family: 'Inter', sans-serif;
+  font-family: ${({ theme }) => theme.fonts.ui};
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
 
-  &:hover {
-    background: #1d3a6b;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: #1d3a6b;
+    }
   }
 `;
 
@@ -796,9 +755,11 @@ const ItemDoMes = styled.li`
     font-family: ${({ theme }) => theme.fonts.body};
   }
 
-  button:hover strong {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  @media (hover: hover) and (pointer: fine) {
+    button:hover strong {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
 `;
 
@@ -1090,7 +1051,7 @@ const Calendario = () => {
   ).length;
 
   return (
-    <Pagina>
+    <Pagina $largura="pagina">
       <Helmet>
         <title>Calendário Litúrgico - Apenas um Católico</title>
         <meta
@@ -1100,22 +1061,8 @@ const Calendario = () => {
       </Helmet>
 
       <Topo>
-        <Sobretitulo>Folhinha do ano</Sobretitulo>
         <Titulo>Calendário</Titulo>
-        <Contagens aria-label="Próximas celebrações">
-          {proximas.map(p => (
-            <li key={p.nome}>
-              <b>
-                {p.faltam === 0
-                  ? 'Hoje'
-                  : p.faltam === 1
-                    ? 'Amanhã'
-                    : `${p.faltam} dias`}
-              </b>
-              <span>{p.faltam > 1 ? 'para' : ''}</span> {p.nome}
-            </li>
-          ))}
-        </Contagens>
+        <Subtitulo>{fraseDasProximas(proximas)}</Subtitulo>
       </Topo>
 
       <Layout>

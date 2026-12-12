@@ -97,23 +97,6 @@ export function ChuvaDeRosas({ quantidade = 14, fixa = false, semente = 7 }) {
   const quedas = useQuedas(quantidade, semente);
   return (
     <Camada aria-hidden="true" $fixa={fixa}>
-      <svg width="0" height="0" style={{ position: 'absolute' }}>
-        <defs>
-          {CORES_ROSA.map(([a, b], i) => (
-            <linearGradient
-              key={i}
-              id={`petala-${semente}-${i}`}
-              x1="0"
-              y1="0"
-              x2="1"
-              y2="1"
-            >
-              <stop offset="0%" stopColor={a} />
-              <stop offset="100%" stopColor={b} />
-            </linearGradient>
-          ))}
-        </defs>
-      </svg>
       {quedas.map(q => (
         <Queda
           key={q.id}
@@ -128,8 +111,26 @@ export function ChuvaDeRosas({ quantidade = 14, fixa = false, semente = 7 }) {
           $opacidade={q.opacidade}
         >
           <span>
+            {/* traço fino como o das medalhas: cor lisa, contorno e a nervura do meio */}
             <svg viewBox="0 0 24 24">
-              <path d={PETALA} fill={`url(#petala-${semente}-${q.cor})`} />
+              <path
+                d={PETALA}
+                fill={CORES_ROSA[q.cor][0]}
+                fillOpacity="0.6"
+                stroke={CORES_ROSA[q.cor][1]}
+                strokeWidth="1"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+              <path
+                d="M12 4.6C11.2 10 11.4 15.2 12 20.4"
+                fill="none"
+                stroke={CORES_ROSA[q.cor][1]}
+                strokeWidth="0.8"
+                strokeLinecap="round"
+                opacity="0.7"
+                vectorEffect="non-scaling-stroke"
+              />
             </svg>
           </span>
         </Queda>
@@ -470,9 +471,10 @@ export function Passaros({
           <path
             d="M1 7 Q6 0 12 6 Q18 0 23 7"
             stroke={cor}
-            strokeWidth="1.7"
+            strokeWidth="1.2"
             strokeLinecap="round"
             fill="none"
+            vectorEffect="non-scaling-stroke"
           />
         </Passaro>
       ))}
@@ -483,8 +485,8 @@ export function Passaros({
 /* ---------------- Estrelas (Nossa Senhora) ---------------- */
 
 const cintilar = keyframes`
-  0%, 100% { opacity: 0.25; transform: scale(0.75); }
-  50% { opacity: 1; transform: scale(1.1); }
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
 `;
 
 const Estrela = styled.svg`
@@ -497,19 +499,33 @@ const Estrela = styled.svg`
     ${({ $atraso }) => $atraso}s infinite;
 `;
 
-/** Doze estrelinhas piscando devagar (a coroa de doze estrelas, Apocalipse 12,1) */
-export function Estrelas({ cor = '#E3C77A', semente = 12, quantidade = 12 }) {
+/**
+ * Estrelinhas de oito raios, como as do manto de Guadalupe, piscando devagar.
+ * Com `pontos` ([{ x, y, tamanho }], x e y em %) elas ficam onde foram postas;
+ * sem ele, são sorteadas pela área toda (a coroa de doze estrelas, Apocalipse 12,1).
+ */
+export function Estrelas({
+  cor = '#E3C77A',
+  semente = 12,
+  quantidade = 12,
+  pontos,
+}) {
   const estrelas = useMemo(() => {
     const r = sorteio(semente);
-    return Array.from({ length: quantidade }, (_, i) => ({
+    const base =
+      pontos ||
+      Array.from({ length: quantidade }, () => ({
+        x: r() * 94 + 3,
+        y: r() * 80 + 4,
+        tamanho: 7 + r() * 8,
+      }));
+    return base.map((p, i) => ({
+      ...p,
       id: i,
-      x: r() * 94 + 3,
-      y: r() * 80 + 4,
-      tamanho: 7 + r() * 8,
-      duracao: 2.4 + r() * 3,
+      duracao: 3.2 + r() * 3,
       atraso: -r() * 4,
     }));
-  }, [semente, quantidade]);
+  }, [semente, quantidade, pontos]);
   return (
     <Camada aria-hidden="true">
       {estrelas.map(e => (
@@ -523,8 +539,12 @@ export function Estrelas({ cor = '#E3C77A', semente = 12, quantidade = 12 }) {
           $atraso={e.atraso}
         >
           <path
-            d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z"
-            fill={cor}
+            d="M12 1.5V22.5M1.5 12H22.5M6.2 6.2L17.8 17.8M17.8 6.2L6.2 17.8"
+            fill="none"
+            stroke={cor}
+            strokeWidth="1"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
           />
         </Estrela>
       ))}

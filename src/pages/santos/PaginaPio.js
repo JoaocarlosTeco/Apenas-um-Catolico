@@ -806,9 +806,14 @@ const ListaLugares = styled.ul`
     line-height: 1.25;
   }
 
-  a,
-  a:hover {
+  a {
     color: ${cor('titleColor')};
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      color: ${cor('titleColor')};
+    }
   }
 
   a {
@@ -818,8 +823,10 @@ const ListaLugares = styled.ul`
     text-decoration-color: var(--ouro-filete);
   }
 
-  a:hover {
-    text-decoration-color: var(--ouro);
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      text-decoration-color: var(--ouro);
+    }
   }
 
   a svg {
@@ -908,7 +915,7 @@ const Videos = styled.div`
 const MolduraNovena = styled.div`
   margin-top: 40px;
 
-  && small {
+  && h3 .dia {
     color: var(--ouro);
   }
 

@@ -294,7 +294,6 @@ const SEO: React.FC<SEOProps> = ({
       )}
       
       {/* PWA Meta tags */}
-      <meta name="theme-color" content="#1B3358" />
       <meta name="msapplication-navbutton-color" content="#1B3358" />
       <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
       <meta name="mobile-web-app-capable" content="yes" />

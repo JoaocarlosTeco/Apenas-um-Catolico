@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { Helmet } from 'react-helmet';
 import { Link } from 'react-router-dom';
+import { ComReferencias } from '../components/RefBiblia';
 import { FiChevronLeft, FiChevronRight, FiMinus, FiPlus, FiShare2 } from 'react-icons/fi';
+import { Pagina, Topo, Titulo, Subtitulo } from '../styles/pagina';
 
 // Mesma preferência de tamanho da Liturgia Diária
 const CHAVE_FONTE = 'tamanhoFonte';
@@ -13,7 +15,7 @@ const FONTE_MAX = 24;
 const generateDynamicLaudes = (dayOfWeek, dayOfMonth) => {
   const salmos = [
     {
-      title: "Salmo 42 (41) - Sede de Deus",
+      title: "Salmo 41(42) - Sede de Deus",
       ant: "Cantai ao Senhor um cântico novo, porque Ele fez maravilhas.",
       psalm: `Minha alma tem sede de Deus, do Deus vivo:
       quando irei contemplar a face de Deus?
@@ -21,14 +23,14 @@ const generateDynamicLaudes = (dayOfWeek, dayOfMonth) => {
       assim minha alma suspira por vós, ó meu Deus.`
     },
     {
-      title: "Salmo 100 (99) - Alegria dos que entram no templo",
+      title: "Salmo 99(100) - Alegria dos que entram no templo",
       ant: "Servi ao Senhor com alegria, entrai em sua presença cantando de júbilo.",
       psalm: `Aclamai o Senhor, ó terra inteira,
       servi ao Senhor com alegria,
       entrai em sua presença cantando de júbilo!`
     },
     {
-      title: "Salmo 118 (117) - Hino de ação de graças",
+      title: "Salmo 117(118) - Hino de ação de graças",
       ant: "Este é o dia que o Senhor fez para nós, alegremo-nos e exultemos.",
       psalm: `Dai graças ao Senhor, porque ele é bom,
       porque é eterna a sua misericórdia!
@@ -40,15 +42,15 @@ const generateDynamicLaudes = (dayOfWeek, dayOfMonth) => {
   const leituras = [
     {
       reading: "Irmãos, tudo o que é verdadeiro, tudo o que é nobre, tudo o que é justo, tudo o que é puro, tudo o que é amável, tudo o que é de boa fama, se alguma virtude há e se algum louvor existe, seja isso o que ocupe os vossos pensamentos.",
-      reference: "Fl 4, 8"
+      reference: "Fl 4,8"
     },
     {
       reading: "Despertai, vós que dormis, levantai-vos dentre os mortos, e Cristo vos iluminará.",
-      reference: "Ef 5, 14"
+      reference: "Ef 5,14"
     },
     {
       reading: "Renovai o vosso espírito e a vossa mentalidade. Revesti o homem novo, criado segundo Deus na justiça e santidade verdadeiras.",
-      reference: "Ef 4, 23-24"
+      reference: "Ef 4,23-24"
     }
   ];
 
@@ -116,7 +118,7 @@ const montarPartes = laudes => [
     id: 'invitatorio',
     rotulo: 'Invitatório',
     titulo: 'Invitatório',
-    referencia: 'Salmo 95 (94)',
+    referencia: 'Salmo 94(95)',
     antifona: laudes.invitatorium.ant,
     versos: versos(laudes.invitatorium.psalm)
   },
@@ -139,7 +141,7 @@ const montarPartes = laudes => [
     id: 'benedictus',
     rotulo: 'Benedictus',
     titulo: 'Cântico de Zacarias',
-    referencia: 'Lc 1, 68-79',
+    referencia: 'Lc 1,68-79',
     antifona: laudes.benedictus.ant,
     versos: versos(laudes.benedictus.psalm)
   },
@@ -165,66 +167,16 @@ function lerTamanhoFonte() {
 
 const preferePoucoMovimento = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
 
-const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
 /* ---------- Página e cabeçalho ---------- */
 
-const Pagina = styled.div`
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 104px 16px 72px;
-
-  @media (min-width: 768px) {
-    padding-top: 128px;
-  }
-`;
-
-const Topo = styled.header`
-  text-align: center;
-  margin-bottom: 36px;
-
-  &::after {
-    content: '';
-    display: block;
-    width: 44px;
-    height: 1px;
-    margin: 24px auto 0;
-    background: ${({ theme }) => theme.colors.gold};
-  }
-`;
-
-const Sobretitulo = styled.p`
-  font-family: ${({ theme }) => theme.fonts.heading};
-  font-size: 1.1rem;
-  font-weight: 600;
-  font-variant: small-caps;
-  letter-spacing: 0.08em;
-  color: ${({ theme }) => theme.colors.accent};
-  margin-bottom: 6px;
-`;
-
-const Titulo = styled.h1`
-  font-size: clamp(2.4rem, 8vw, 3.2rem);
-  line-height: 1.05;
-  color: ${({ theme }) => theme.colors.titleColor};
-  margin-bottom: 14px;
-`;
-
-const Subtitulo = styled.p`
-  font-size: 1.15rem;
-  font-style: italic;
-  line-height: 1.6;
-  color: ${({ theme }) => theme.colors.textSecondary};
-`;
-
 // Rubrica: a observação vem em itálico, presa a um filete dourado
 const Aviso = styled.p`
-  margin-bottom: 28px;
-  padding: 2px 0 2px 16px;
-  border-left: 2px solid ${({ theme }) => theme.colors.gold};
-  font-size: 1.02rem;
+  margin-bottom: var(--esp-6);
+  text-align: center;
+  font-size: 1.04rem;
   font-style: italic;
-  line-height: 1.65;
+  line-height: 1.6;
   color: ${({ theme }) => theme.colors.textSecondary};
 
   a {
@@ -235,9 +187,11 @@ const Aviso = styled.p`
     text-decoration-color: ${({ theme }) => theme.colors.borderColor};
   }
 
-  a:hover {
-    color: ${({ theme }) => theme.colors.titleColor};
-    text-decoration-color: currentColor;
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      color: ${({ theme }) => theme.colors.titleColor};
+      text-decoration-color: currentColor;
+    }
   }
 `;
 
@@ -265,8 +219,8 @@ const Fonte = styled.div`
 `;
 
 const BotaoIcone = styled.button`
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -275,8 +229,10 @@ const BotaoIcone = styled.button`
   color: ${({ theme }) => theme.colors.titleColor};
   transition: border-color 0.2s ease;
 
-  &:hover:not(:disabled) {
-    border-color: currentColor;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      border-color: currentColor;
+    }
   }
 
   &:disabled {
@@ -289,7 +245,7 @@ const BotaoCompartilhar = styled.button`
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: 3px;
   border: 1px solid ${({ theme }) => theme.colors.borderColor};
@@ -299,8 +255,10 @@ const BotaoCompartilhar = styled.button`
   white-space: nowrap;
   transition: border-color 0.2s ease;
 
-  &:hover {
-    border-color: currentColor;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: currentColor;
+    }
   }
 `;
 
@@ -312,7 +270,7 @@ const Abas = styled.div`
   overflow-x: auto;
   margin: 0 -16px;
   padding: 0 16px;
-  scroll-margin-top: 88px;
+  scroll-margin-top: calc(88px + var(--seguro-topo));
   border-bottom: 1px solid ${({ theme }) => theme.colors.borderColor};
   scrollbar-width: none;
 
@@ -345,8 +303,10 @@ const Aba = styled.button`
     color 0.2s ease,
     border-color 0.2s ease;
 
-  &:hover {
-    color: ${({ theme }) => theme.colors.titleColor};
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: ${({ theme }) => theme.colors.titleColor};
+    }
   }
 `;
 
@@ -378,15 +338,6 @@ const TituloParte = styled.h2`
   font-size: clamp(1.8rem, 6vw, 2.3rem);
   line-height: 1.1;
   color: ${({ theme }) => theme.colors.titleColor};
-
-  span {
-    display: block;
-    font-size: 0.95rem;
-    font-weight: 600;
-    letter-spacing: 0.24em;
-    margin-bottom: 6px;
-    color: ${({ theme }) => theme.colors.accent};
-  }
 `;
 
 const Referencia = styled.p`
@@ -417,11 +368,11 @@ const Refrao = styled.p`
 const Texto = styled.div`
   color: ${({ theme }) => theme.colors.text};
   font-size: ${({ $tamanho }) => $tamanho}px;
-  line-height: 1.8;
+  line-height: 1.72;
   hyphens: auto;
 
   p + p {
-    margin-top: 14px;
+    margin-top: 0.7em;
   }
 `;
 
@@ -464,20 +415,25 @@ const BotaoPasso = styled.button`
   margin-left: ${({ $principal }) => ($principal ? 'auto' : '0')};
   transition: border-color 0.2s ease;
 
-  &:hover {
-    border-color: ${({ $principal, theme }) =>
-      $principal ? theme.colors.primary : theme.colors.titleColor};
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: ${({ $principal, theme }) =>
+        $principal ? theme.colors.primary : theme.colors.titleColor};
+    }
   }
 `;
 
-const ConteudoParte = ({ parte, numero, tamanho }) => (
+const ConteudoParte = ({ parte, tamanho }) => (
   <>
     <CabecalhoParte>
       <TituloParte>
-        <span aria-hidden="true">{ROMANOS[numero]}</span>
-        {parte.titulo}
+        <ComReferencias texto={parte.titulo} />
       </TituloParte>
-      {parte.referencia && <Referencia>{parte.referencia}</Referencia>}
+      {parte.referencia && (
+        <Referencia>
+          <ComReferencias texto={parte.referencia} />
+        </Referencia>
+      )}
     </CabecalhoParte>
     {parte.antifona && (
       <Refrao $tamanho={tamanho}>
@@ -571,14 +527,13 @@ const Laudes = () => {
   });
 
   return (
-    <Pagina>
+    <Pagina $largura="leitura">
       <Helmet>
         <title>Laudes - Apenas um Católico</title>
-        <meta name="description" content="Reze as Laudes, a oração da manhã da Liturgia das Horas" />
+        <meta name="description" content="Reze as Laudes, a oração da manhã da Liturgia das Horas." />
       </Helmet>
 
-      <Topo>
-        <Sobretitulo>Liturgia das Horas</Sobretitulo>
+      <Topo $filete>
         <Titulo>Laudes</Titulo>
         <Subtitulo>
           Oração da manhã · {dataExtenso.charAt(0).toUpperCase() + dataExtenso.slice(1)}
@@ -624,7 +579,7 @@ const Laudes = () => {
       </Abas>
 
       <Painel id="laudes-parte" role="tabpanel" aria-labelledby={`aba-${parte.id}`}>
-        <ConteudoParte parte={parte} numero={indice} tamanho={tamanho} />
+        <ConteudoParte parte={parte} tamanho={tamanho} />
 
         <Passos aria-label="Navegar entre as partes">
           {anterior && (

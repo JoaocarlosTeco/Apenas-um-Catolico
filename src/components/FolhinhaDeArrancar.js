@@ -101,9 +101,11 @@ const Controles = styled.div`
     text-underline-offset: 4px;
   }
 
-  button:hover,
-  a:hover {
-    color: ${({ theme }) => theme.colors.titleColor};
+  @media (hover: hover) and (pointer: fine) {
+    button:hover,
+    a:hover {
+      color: ${({ theme }) => theme.colors.titleColor};
+    }
   }
 `;
 

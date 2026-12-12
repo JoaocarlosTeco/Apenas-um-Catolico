@@ -480,7 +480,7 @@ const Escada = styled.ol`
     border-left: 1px solid ${rosaClara(40)};
     transition:
       opacity 0.6s ease,
-      transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+      transform 0.7s var(--curva),
       background 0.8s ease;
     transition-delay: calc(var(--i) * 260ms);
   }

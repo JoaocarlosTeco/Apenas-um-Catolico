@@ -17,7 +17,10 @@ import {
   FiX,
 } from 'react-icons/fi';
 import { categorias, momentos, oracoes } from '../data/oracoes';
+import { MISTERIOS, misteriosDeHoje } from '../data/terco';
 import VelaDeIntencao from '../components/VelaDeIntencao';
+import { ComReferencias } from '../components/RefBiblia';
+import { Pagina, Topo, Titulo, Subtitulo } from '../styles/pagina';
 
 const TODAS = 'todas';
 const DO_DIA = 'do-dia';
@@ -246,9 +249,11 @@ const linkDeTexto = ({ theme }) => `
   text-decoration-color: ${theme.colors.borderColor};
   transition: text-decoration-color 0.2s ease, color 0.2s ease;
 
-  &:hover {
-    color: ${theme.colors.titleColor};
-    text-decoration-color: currentColor;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: ${theme.colors.titleColor};
+      text-decoration-color: currentColor;
+    }
   }
 
   svg {
@@ -261,50 +266,6 @@ const LinkInterno = styled(Link)`
 `;
 
 /* ---------- Página e cabeçalho ---------- */
-
-const Pagina = styled.div`
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 96px 16px 56px;
-
-  @media (min-width: 768px) {
-    padding-top: 120px;
-  }
-
-  /* duas colunas de orações no computador */
-  @media (min-width: 900px) {
-    max-width: 880px;
-  }
-`;
-
-const Topo = styled.header`
-  text-align: center;
-  margin-bottom: 20px;
-`;
-
-const Sobretitulo = styled.p`
-  font-family: ${({ theme }) => theme.fonts.heading};
-  font-size: 1.1rem;
-  font-weight: 600;
-  font-variant: small-caps;
-  letter-spacing: 0.08em;
-  color: ${({ theme }) => theme.colors.accent};
-  margin-bottom: 2px;
-`;
-
-const Titulo = styled.h1`
-  font-size: clamp(2.2rem, 7vw, 2.8rem);
-  line-height: 1.05;
-  color: ${({ theme }) => theme.colors.titleColor};
-  margin-bottom: 8px;
-`;
-
-const Subtitulo = styled.p`
-  font-size: 1.05rem;
-  font-style: italic;
-  line-height: 1.5;
-  color: ${({ theme }) => theme.colors.textSecondary};
-`;
 
 /* ---------- Sugestão da hora ---------- */
 
@@ -340,11 +301,16 @@ const Agora = styled.button`
     flex: 0 0 auto;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     &:hover ${NomeAgora} {
       ${sublinhadoOuro}
     }
   }
+`;
+
+// O terço fica logo abaixo da sugestão da hora, dividindo o mesmo fio
+const LinhaDoTerco = styled(Agora)`
+  ${({ $colada }) => $colada && 'margin-top: -17px;'}
 `;
 
 const TextoAgora = styled.span`
@@ -421,8 +387,10 @@ const BotaoLimpar = styled.button`
   border-radius: 3px;
   color: ${({ theme }) => theme.colors.textSecondary};
 
-  &:hover {
-    color: ${({ theme }) => theme.colors.titleColor};
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: ${({ theme }) => theme.colors.titleColor};
+    }
   }
 `;
 
@@ -468,8 +436,10 @@ const Filtro = styled.button`
     color 0.2s ease,
     border-color 0.2s ease;
 
-  &:hover {
-    color: ${({ theme }) => theme.colors.titleColor};
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: ${({ theme }) => theme.colors.titleColor};
+    }
   }
 
   @media (min-width: 768px) {
@@ -552,7 +522,7 @@ const Linha = styled.button`
     background: ${({ theme }) => theme.colors.sky};
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     &:hover ${NomeLinha} {
       ${sublinhadoOuro}
     }
@@ -608,9 +578,11 @@ const BotaoVazio = styled.button`
   color: ${({ $principal, theme }) =>
     $principal ? theme.colors.white : theme.colors.titleColor};
 
-  &:hover {
-    border-color: ${({ $principal, theme }) =>
-      $principal ? theme.colors.primary : theme.colors.titleColor};
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: ${({ $principal, theme }) =>
+        $principal ? theme.colors.primary : theme.colors.titleColor};
+    }
   }
 `;
 
@@ -650,20 +622,20 @@ const Painel = styled.div`
   animation: ${({ $saindo }) =>
     $saindo
       ? css`
-          ${descer} 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards
+          ${descer} 0.32s var(--curva) forwards
         `
       : css`
-          ${subir} 0.32s cubic-bezier(0.22, 1, 0.36, 1)
+          ${subir} 0.32s var(--curva)
         `};
 
   @media ${TELA_LARGA} {
     animation: ${({ $saindo }) =>
       $saindo
         ? css`
-            ${afundar} 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) forwards
+            ${afundar} 0.22s var(--curva) forwards
           `
         : css`
-            ${surgir} 0.22s cubic-bezier(0.2, 0.8, 0.2, 1)
+            ${surgir} 0.22s var(--curva)
           `};
   }
 
@@ -679,7 +651,7 @@ const Painel = styled.div`
   }
 
   position: absolute;
-  inset: calc(12px + env(safe-area-inset-top)) 0 0;
+  inset: calc(12px + var(--seguro-topo)) 0 0;
   display: flex;
   flex-direction: column;
   background: ${({ theme }) => theme.colors.background};
@@ -741,7 +713,7 @@ const botaoDaBarra = css`
   color: ${({ theme }) => theme.colors.titleColor};
   transition: background-color 0.2s ease;
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     &:hover:not([aria-disabled='true']) {
       background: ${({ theme }) => theme.colors.sky};
     }
@@ -773,7 +745,7 @@ const CorpoLeitor = styled.div`
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 24px 20px calc(32px + env(safe-area-inset-bottom));
+  padding: 24px 20px calc(32px + var(--seguro-baixo));
 
   @media (min-width: 768px) {
     padding: 28px 36px 32px;
@@ -817,8 +789,10 @@ const BotaoCopiar = styled.button`
   font-weight: 600;
   transition: border-color 0.2s ease;
 
-  &:hover {
-    border-color: currentColor;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: currentColor;
+    }
   }
 `;
 
@@ -863,7 +837,7 @@ const Passo = styled.button`
   min-height: 64px;
   padding: 12px 0;
   text-align: ${({ $proxima }) => ($proxima ? 'right' : 'left')};
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-weight: 600;
   color: ${({ theme }) => theme.colors.textSecondary};
 
@@ -883,7 +857,7 @@ const Passo = styled.button`
     color: ${({ theme }) => theme.colors.titleColor};
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     &:hover strong {
       ${sublinhadoOuro}
     }
@@ -1048,7 +1022,9 @@ const Leitor = ({
               {oracao.origem && (
                 <Nota>
                   <h3>Origem</h3>
-                  <p>{oracao.origem}</p>
+                  <p>
+                    <ComReferencias texto={oracao.origem} />
+                  </p>
                 </Nota>
               )}
               {oracao.comoRezar && (
@@ -1280,7 +1256,7 @@ const Oracao = () => {
     : '';
 
   return (
-    <Pagina>
+    <Pagina $largura="larga">
       <Helmet>
         <title>
           {aberta
@@ -1294,7 +1270,6 @@ const Oracao = () => {
       </Helmet>
 
       <Topo>
-        <Sobretitulo>Para rezar todos os dias</Sobretitulo>
         <Titulo>Orações</Titulo>
         <Subtitulo>As orações de sempre, para cada momento do dia.</Subtitulo>
       </Topo>
@@ -1318,6 +1293,16 @@ const Oracao = () => {
           <FiArrowRight aria-hidden="true" />
         </Agora>
       )}
+
+      <LinhaDoTerco as={Link} to="/terco" $colada={Boolean(sugestao)}>
+        <TextoAgora>
+          <RotuloAgora>
+            Terço · mistérios {MISTERIOS[misteriosDeHoje()].nome.toLowerCase()}
+          </RotuloAgora>
+          <NomeAgora>Rezar o terço</NomeAgora>
+        </TextoAgora>
+        <FiArrowRight aria-hidden="true" />
+      </LinhaDoTerco>
 
       <form
         role="search"

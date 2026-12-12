@@ -1,16 +1,16 @@
 import React, { useMemo } from 'react';
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
-import { PiArrowRight } from 'react-icons/pi';
 import SEO from '../components/SEO';
 import { Emblema } from '../components/Emblemas';
 import { santos } from '../data/santos';
 import { somarDias } from '../services/anoLiturgico';
 import { diaLiturgico } from '../services/calendarioLiturgico';
 import { tom } from './santos/comum';
+import { Pagina, Topo, Titulo, Subtitulo } from '../styles/pagina';
 
-// A lista dos santos como um livro de santinhos: a medalha de cada um numa placa com a cor
-// da página dele, a festa com a contagem de dias, quem ele protege, uma frase e o caminho.
+// A lista dos santos como o índice de um santoral: a medalha de cada um numa placa com a cor
+// da página dele, o nome, a festa com a contagem de dias, quem ele protege e uma frase.
 // Fica na ordem das próximas festas, então a de cima é sempre a que está chegando.
 
 const SITE = 'https://joaocarlosteco.github.io/Apenas-um-Catolico';
@@ -35,78 +35,44 @@ function proximasFestas(hoje) {
 const quando = n =>
   n === 0 ? 'hoje' : n === 1 ? 'amanhã' : `daqui a ${n} dias`;
 
-const Pagina = styled.div`
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 96px 16px 72px;
-
-  @media (min-width: 768px) {
-    padding-top: 120px;
-  }
-`;
-
-const Topo = styled.header`
-  text-align: center;
-  max-width: 600px;
-  margin: 0 auto 36px;
-
-  p:first-child {
-    font-family: ${({ theme }) => theme.fonts.heading};
-    font-size: 1.1rem;
-    font-weight: 600;
-    font-variant: small-caps;
-    letter-spacing: 0.08em;
-    color: ${({ theme }) => theme.colors.accent};
-    margin-bottom: 4px;
-  }
-
-  h1 {
-    font-size: clamp(2.4rem, 8vw, 3.2rem);
-    line-height: 1.05;
-    color: ${({ theme }) => theme.colors.titleColor};
-    margin-bottom: 12px;
-  }
-
-  p:last-child {
-    font-size: 1.15rem;
-    font-style: italic;
-    line-height: 1.6;
-    color: ${({ theme }) => theme.colors.textSecondary};
-  }
-`;
-
+// Um índice, não uma pilha de cartões: as entradas ficam soltas na página, separadas por filetes
 const Lista = styled.ol`
   list-style: none;
-  display: grid;
-  gap: 18px;
+  border-top: 1px solid ${({ theme }) => theme.colors.borderColor};
+
+  li {
+    border-bottom: 1px solid ${({ theme }) => theme.colors.borderColor};
+  }
 
   @media (min-width: 900px) {
+    display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 24px;
+    column-gap: 56px;
+    border-top: 0;
+
+    li:nth-child(-n + 2) {
+      border-top: 1px solid ${({ theme }) => theme.colors.borderColor};
+    }
   }
 `;
 
 const Santinho = styled(Link)`
   display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
+  grid-template-columns: 92px minmax(0, 1fr);
   gap: 18px;
   height: 100%;
-  padding: 18px;
-  border-radius: 4px;
-  border: 1px solid ${({ theme }) => theme.colors.borderColor};
-  border-top: 4px solid ${({ $cor }) => $cor};
-  background: ${({ theme }) => theme.colors.cardBackground};
+  padding: 22px 0 24px;
   color: ${({ theme }) => theme.colors.text};
-  transition: border-color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
 
-  &:hover {
-    color: ${({ theme }) => theme.colors.text};
-    border-color: ${({ $cor }) => $cor};
-  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: ${({ theme }) => theme.colors.text};
+    }
 
-  &:hover .chamada {
-    text-decoration: underline;
-    text-underline-offset: 4px;
+    &:hover h2 {
+      text-decoration-color: currentColor;
+    }
   }
 
   /* a medalha gira como moeda ao passar o mouse, tocar ou focar pelo teclado */
@@ -116,10 +82,14 @@ const Santinho = styled(Link)`
     transform: perspective(400px) rotateY(360deg);
   }
 
+  &:active h2 {
+    color: ${({ theme, $cor }) => tom(theme, $cor)};
+  }
+
   @media (min-width: 560px) {
-    grid-template-columns: 148px minmax(0, 1fr);
-    gap: 24px;
-    padding: 24px;
+    grid-template-columns: 132px minmax(0, 1fr);
+    gap: 26px;
+    padding: 30px 0 32px;
   }
 `;
 
@@ -139,7 +109,7 @@ const Placa = styled.div`
   svg {
     width: 82%;
     height: auto;
-    transition: transform 0.9s cubic-bezier(0.3, 1.4, 0.5, 1);
+    transition: transform 0.9s var(--curva);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -152,38 +122,53 @@ const Placa = styled.div`
 
 const Texto = styled.div`
   min-width: 0;
-  display: flex;
-  flex-direction: column;
 
-  small {
-    font-family: ${({ theme }) => theme.fonts.heading};
-    font-size: 1.02rem;
+  h2 {
+    font-size: clamp(1.5rem, 5.2vw, 1.85rem);
+    line-height: 1.15;
+    color: ${({ theme }) => theme.colors.titleColor};
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+    text-decoration-color: transparent;
+    transition:
+      text-decoration-color var(--tempo) var(--curva),
+      color var(--tempo-toque) var(--curva);
+  }
+
+  /* a festa vem logo abaixo do nome, como no santoral: a data e quanto falta */
+  .quando {
+    margin-top: 5px;
+    font-size: 1.06rem;
+    font-style: italic;
+    line-height: 1.4;
+    color: ${({ theme }) => theme.colors.textSecondary};
+  }
+
+  .quando b {
+    font-style: normal;
     font-weight: 600;
-    font-variant: small-caps;
-    letter-spacing: 0.05em;
     color: ${({ theme, $cor }) => tom(theme, $cor)};
   }
 
-  h2 {
-    margin-top: 2px;
-    font-size: clamp(1.45rem, 5vw, 1.8rem);
-    line-height: 1.15;
-    color: ${({ theme }) => theme.colors.titleColor};
-  }
-
   p {
-    margin-top: 8px;
-    font-size: 1.04rem;
+    margin-top: 10px;
+    font-size: 1.06rem;
     line-height: 1.55;
     color: ${({ theme }) => theme.colors.textSecondary};
   }
 
+  /* a festa mariana que vem a seguir (Guadalupe, Aparecida...) */
+  p.festa {
+    margin-top: 2px;
+    font-style: italic;
+    color: ${({ theme }) => theme.colors.text};
+  }
+
   blockquote {
     display: none;
-    margin-top: 12px;
-    padding-left: 12px;
-    border-left: 2px solid ${({ theme, $cor }) => tom(theme, $cor)};
-    font-size: 1.04rem;
+    margin-top: 14px;
+    font-size: 1.06rem;
     font-style: italic;
     line-height: 1.5;
     color: ${({ theme }) => theme.colors.text};
@@ -191,23 +176,12 @@ const Texto = styled.div`
 
   blockquote cite {
     display: block;
-    margin-top: 4px;
+    margin-top: 2px;
     font-style: normal;
-    font-size: 0.92rem;
+    font-size: 0.98rem;
     font-variant: small-caps;
+    letter-spacing: 0.04em;
     color: ${({ theme }) => theme.colors.textSecondary};
-  }
-
-  .chamada {
-    margin-top: auto;
-    padding-top: 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: ${({ theme }) => theme.fonts.ui};
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: ${({ theme, $cor }) => tom(theme, $cor)};
   }
 
   @media (min-width: 560px) {
@@ -253,12 +227,12 @@ const Santos = () => {
   );
 
   return (
-    <Pagina>
+    <Pagina $largura="pagina">
       <SEO
         title="Santos"
         description="São Francisco, Santa Teresinha, Padre Pio e Nossa Senhora: a vida, os escritos, a novena e a oração de cada um, numa página desenhada para ele."
         keywords="santos católicos, São Francisco, Santa Teresinha, Padre Pio, Nossa Senhora"
-        url={`${SITE}/santos`}
+        url={`${SITE}/santos/`}
         structuredData={{
           '@context': 'https://schema.org',
           '@type': 'CollectionPage',
@@ -268,12 +242,11 @@ const Santos = () => {
       />
 
       <Topo>
-        <p>Os santos da casa</p>
-        <h1>Santos</h1>
-        <p>
+        <Titulo>Santos</Titulo>
+        <Subtitulo>
           Quatro vidas, quatro jeitos de viver o Evangelho. Cada página foi
           desenhada para combinar com quem ela conta.
-        </p>
+        </Subtitulo>
       </Topo>
 
       <Lista>
@@ -295,13 +268,19 @@ const Santos = () => {
                   <Emblema slug={santo.slug} />
                 </Placa>
                 <Texto $cor={cor}>
-                  <small>
-                    {nomeDaFesta
-                      ? `${nomeDaFesta}, ${festa.data.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}`
-                      : `Festa em ${santo.festa}`}
-                    {festa ? ` · ${quando(festa.dias)}` : ''}
-                  </small>
                   <h2>{santo.nome}</h2>
+                  <p className="quando">
+                    <b>
+                      {nomeDaFesta
+                        ? festa.data.toLocaleDateString('pt-BR', {
+                            day: 'numeric',
+                            month: 'long',
+                          })
+                        : santo.festa}
+                    </b>
+                    {festa && `, ${quando(festa.dias)}`}
+                  </p>
+                  {nomeDaFesta && <p className="festa">{nomeDaFesta}</p>}
                   <p>
                     {santo.rotuloPadroeiro || 'Padroeiro'}:{' '}
                     {juntar(santo.padroeiro)}. {santo.resumo}
@@ -311,13 +290,6 @@ const Santos = () => {
                       “{santo.frase.texto}”<cite>{santo.frase.autor}</cite>
                     </blockquote>
                   )}
-                  <span className="chamada">
-                    Conhecer{' '}
-                    {santo.slug === 'nossa-senhora'
-                      ? 'Nossa Senhora'
-                      : 'a vida'}{' '}
-                    <PiArrowRight aria-hidden="true" />
-                  </span>
                 </Texto>
               </Santinho>
             </li>

@@ -4,10 +4,13 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import type { IconType } from 'react-icons';
 import {
   PiArticle,
+  PiBookBookmark,
+  PiBookBookmarkFill,
   PiBookOpenText,
   PiBookOpenTextFill,
   PiCalendarBlank,
   PiCaretRight,
+  PiCross,
   PiDotsThreeOutline,
   PiDotsThreeOutlineFill,
   PiHandsPraying,
@@ -18,7 +21,6 @@ import {
   PiList,
   PiMoon,
   PiStarFour,
-  PiStarFourFill,
   PiSunDim,
   PiSunHorizon,
   PiX,
@@ -35,9 +37,11 @@ interface Destino {
 
 const DESTINOS: Destino[] = [
   { to: '/liturgia-diaria', rotulo: 'Liturgia', descricao: 'Leituras e orações da Missa de hoje', Icone: PiBookOpenText },
+  { to: '/biblia', rotulo: 'Bíblia', descricao: 'Leitura, busca, marcações e planos', Icone: PiBookBookmark },
   { to: '/laudes', rotulo: 'Laudes', descricao: 'Roteiro da oração da manhã', Icone: PiSunHorizon },
   { to: '/santos', rotulo: 'Santos', descricao: 'Vida, linha do tempo e oração', Icone: PiStarFour },
   { to: '/oracao', rotulo: 'Orações', descricao: 'Orações tradicionais para cada momento', Icone: PiHandsPraying },
+  { to: '/terco', rotulo: 'Terço', descricao: 'Conta por conta, com os mistérios do dia', Icone: PiCross },
   { to: '/calendario', rotulo: 'Calendário', descricao: 'Festas e tempos do ano litúrgico', Icone: PiCalendarBlank },
   { to: '/blog', rotulo: 'Blog', descricao: 'Reflexões e textos', Icone: PiArticle },
   { to: '/sobre', rotulo: 'Sobre', descricao: 'Quem faz o Apenas um Católico', Icone: PiInfo },
@@ -49,26 +53,25 @@ const Barra = styled.header`
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 1000;
+  /* instalado no iPhone o site vai até a borda de cima: o topo desce o tamanho do entalhe */
+  padding-top: var(--seguro-topo);
   /* as páginas dos santos trocam a cor do topo por --topo-fundo */
   background: var(--topo-fundo, ${({ theme }) => theme.colors.headerBg});
-  transition: background 0.3s ease;
+  transition: background var(--tempo-pagina) var(--curva);
   backdrop-filter: saturate(160%) blur(12px);
   -webkit-backdrop-filter: saturate(160%) blur(12px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 `;
 
+// a mesma coluna das páginas: o logo começa onde o texto começa
 const Conteudo = styled.div`
-  max-width: 1200px;
+  max-width: var(--pagina);
   height: 64px;
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 var(--borda-pagina);
   display: flex;
   align-items: center;
-  gap: 16px;
-
-  @media (min-width: 768px) {
-    padding: 0 24px;
-  }
+  gap: 8px;
 `;
 
 const Marca = styled(Link)`
@@ -77,32 +80,55 @@ const Marca = styled(Link)`
   margin-right: auto;
   color: #fff;
 
-  &:hover {
-    color: #fff;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: #fff;
+    }
   }
 `;
 
 const NavTopo = styled.nav`
   display: none;
   align-items: center;
-  gap: 4px;
+  margin-right: 8px;
 
   @media (min-width: 1024px) {
     display: flex;
   }
 
+  /* cada página do menu é uma palavra; a aberta ganha um fio de ouro, como as abas da liturgia */
   a {
     position: relative;
-    padding: 8px 12px;
-    border-radius: 3px;
-    color: rgba(255, 255, 255, 0.82);
-    font-size: 0.95rem;
+    padding: 10px 11px;
+    color: rgba(255, 255, 255, 0.76);
+    font-size: 1rem;
     font-weight: 500;
-    transition: color 0.2s ease, background 0.2s ease;
+    transition: color var(--tempo) var(--curva);
 
-    &:hover {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.08);
+    &::after {
+      content: '';
+      position: absolute;
+      left: 11px;
+      right: 11px;
+      bottom: 5px;
+      height: 1px;
+      background: #d9bb6a;
+      opacity: 0;
+      transform: scaleX(0.4);
+      transition: opacity var(--tempo) var(--curva), transform var(--tempo) var(--curva);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: #fff;
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover::after {
+        opacity: 0.55;
+        transform: none;
+      }
     }
 
     &.active {
@@ -110,31 +136,28 @@ const NavTopo = styled.nav`
     }
 
     &.active::after {
-      content: '';
-      position: absolute;
-      left: 12px;
-      right: 12px;
-      bottom: 2px;
-      height: 2px;
-      border-radius: 2px;
-      background: #7fb2ee;
+      opacity: 1;
+      transform: none;
     }
   }
 `;
 
 const BotaoIcone = styled.button`
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 3px;
-  color: #fff;
-  font-size: 1.35rem;
-  transition: background 0.2s ease;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 1.3rem;
+  transition: color var(--tempo) var(--curva);
 
-  &:hover {
-    background: rgba(255, 255, 255, 0.12);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: #d9bb6a;
+    }
   }
 `;
 
@@ -153,9 +176,10 @@ const BarraInferior = styled.nav`
   inset: auto 0 0 0;
   z-index: 1000;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-  background: var(--barra-fundo, ${({ theme }) => (theme.modo === 'escuro' ? 'rgba(6, 14, 28, 0.94)' : 'rgba(255, 255, 255, 0.94)')});
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 0 8px var(--seguro-baixo);
+  --fio: ${({ theme }) => theme.colors.gold};
+  background: var(--barra-fundo, ${({ theme }) => (theme.modo === 'escuro' ? 'rgba(10, 15, 24, 0.94)' : 'rgba(255, 253, 248, 0.94)')});
   backdrop-filter: saturate(160%) blur(12px);
   -webkit-backdrop-filter: saturate(160%) blur(12px);
   border-top: 1px solid ${({ theme }) => theme.colors.borderColor};
@@ -166,19 +190,39 @@ const BarraInferior = styled.nav`
 `;
 
 const itemInferior = `
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  min-height: 48px;
   justify-content: center;
-  border-radius: 3px;
-  font-size: 0.7rem;
+  gap: 3px;
+  min-height: 56px;
+  font-size: 0.74rem;
   font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: color var(--tempo) var(--curva);
+  /* é barra de aplicativo: segurar o dedo não abre o menu de link nem seleciona o nome */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 
   svg {
     width: 24px;
     height: 24px;
+  }
+
+  /* o fio que marca a aba aberta: fica na borda de cima da barra */
+  &::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    width: 28px;
+    height: 2px;
+    margin-left: -14px;
+    background: var(--barra-destaque, var(--fio));
+    transform: scaleX(0);
+    transition: transform var(--tempo) var(--curva);
   }
 `;
 
@@ -191,7 +235,11 @@ const ItemInferior = styled(NavLink)`
   }
 
   &.active {
-    color: var(--barra-destaque, ${({ theme }) => theme.colors.secondary});
+    color: var(--barra-destaque, ${({ theme }) => theme.colors.titleColor});
+
+    &::before {
+      transform: none;
+    }
 
     .cheio {
       display: block;
@@ -206,7 +254,11 @@ const ItemInferior = styled(NavLink)`
 const BotaoInferior = styled.button<{ $ativo: boolean }>`
   ${itemInferior}
   color: ${({ theme, $ativo }) =>
-    $ativo ? `var(--barra-destaque, ${theme.colors.secondary})` : `var(--barra-texto, ${theme.colors.textSecondary})`};
+    $ativo ? `var(--barra-destaque, ${theme.colors.titleColor})` : `var(--barra-texto, ${theme.colors.textSecondary})`};
+
+  &::before {
+    transform: ${({ $ativo }) => ($ativo ? 'none' : 'scaleX(0)')};
+  }
 `;
 
 /* ---------- Menu completo ---------- */
@@ -219,12 +271,13 @@ const Folha = styled.div<{ $aberta: boolean }>`
   flex-direction: column;
   background: #10203c;
   color: #fff;
-  padding: 0 16px calc(24px + env(safe-area-inset-bottom));
+  padding: var(--seguro-topo) 16px calc(24px + var(--seguro-baixo));
   overflow-y: auto;
+  overscroll-behavior: contain;
   opacity: ${({ $aberta }) => ($aberta ? 1 : 0)};
   visibility: ${({ $aberta }) => ($aberta ? 'visible' : 'hidden')};
   transform: translateY(${({ $aberta }) => ($aberta ? '0' : '12px')});
-  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+  transition: opacity var(--tempo) var(--curva), transform var(--tempo-pagina) var(--curva), visibility var(--tempo);
 `;
 
 const FolhaTopo = styled.div`
@@ -257,9 +310,14 @@ const ListaMenu = styled.ul`
     color: #f4efe4;
     font-family: 'EB Garamond', Georgia, serif;
 
-    &:hover,
     &.active {
       color: #fff;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: #fff;
+      }
     }
 
     &.active strong::before {
@@ -366,7 +424,8 @@ const Header: React.FC = () => {
 
   const IconeTema = isDarkMode ? PiSunDim : PiMoon;
   const rotuloTema = isDarkMode ? 'Usar tema claro' : 'Usar tema escuro';
-  const noMenuMais = !['/', '/liturgia-diaria', '/santos', '/oracao'].some(rota =>
+  // Início, Liturgia, Bíblia e Orações têm lugar na barra; o resto (Santos, Terço, Laudes...) acende o "Mais"
+  const noMenuMais = !['/', '/liturgia-diaria', '/biblia', '/oracao'].some(rota =>
     rota === '/' ? location.pathname === '/' : location.pathname.startsWith(rota)
   );
 
@@ -408,10 +467,10 @@ const Header: React.FC = () => {
           <PiBookOpenTextFill className="cheio" aria-hidden="true" />
           Liturgia
         </ItemInferior>
-        <ItemInferior to="/santos">
-          <PiStarFour className="vazio" aria-hidden="true" />
-          <PiStarFourFill className="cheio" aria-hidden="true" />
-          Santos
+        <ItemInferior to="/biblia">
+          <PiBookBookmark className="vazio" aria-hidden="true" />
+          <PiBookBookmarkFill className="cheio" aria-hidden="true" />
+          Bíblia
         </ItemInferior>
         <ItemInferior to="/oracao">
           <PiHandsPraying className="vazio" aria-hidden="true" />

@@ -7,131 +7,100 @@ interface LoadingScreenProps extends BaseComponentProps {
   variant?: 'fullscreen' | 'inline';
 }
 
-// Animações
-const spin = keyframes`
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-`;
+// Enquanto a página chega: a cruz do logo, em traço fino, respirando devagar.
+// Só aparece se a espera passar de um instante, para a troca rápida de página não piscar.
 
-const pulse = keyframes`
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-`;
-
-const fadeIn = keyframes`
+const surgir = keyframes`
   from { opacity: 0; }
   to { opacity: 1; }
 `;
 
-// Styled Components
-const LoadingContainer = styled.div<{ variant?: string }>`
+const respirar = keyframes`
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+`;
+
+const Caixa = styled.div<{ $tela: boolean }>`
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  background: ${props => props.theme.colors.background};
-  animation: ${fadeIn} 0.3s ease-in;
-  
-  ${props => props.variant === 'fullscreen' ? `
+  justify-content: center;
+  gap: var(--esp-3);
+  padding: var(--topo-pagina) var(--borda-pagina) var(--esp-8);
+  /* ocupa a tela: sem isto o rodapé subia para baixo do topo e descia de novo ao chegar a página */
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--fundo-pagina, ${({ theme }) => theme.colors.background});
+  text-align: center;
+  opacity: 0;
+  animation: ${surgir} var(--tempo-lento) var(--curva) 280ms forwards;
+
+  ${({ $tela, theme }) =>
+    $tela &&
+    `
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    z-index: ${props.theme.zIndex.modal || 1000};
-  ` : `
-    padding: 3rem 1rem;
-    min-height: 200px;
+    inset: 0;
+    z-index: ${theme.zIndex.modal || 1000};
   `}
-`;
 
-const SpinnerContainer = styled.div`
-  position: relative;
-  margin-bottom: 2rem;
-`;
+  svg {
+    width: 22px;
+    height: 30px;
+    color: ${({ theme }) => theme.colors.gold};
+    animation: ${respirar} 1.8s ease-in-out infinite;
+  }
 
-const Spinner = styled.div`
-  width: 60px;
-  height: 60px;
-  border: 4px solid ${props => props.theme.colors.surface};
-  border-top: 4px solid ${props => props.theme.colors.primary};
-  border-radius: 50%;
-  animation: ${spin} 1s linear infinite;
-  
-  @media (max-width: ${props => props.theme.breakpoints.mobile}) {
-    width: 48px;
-    height: 48px;
-    border-width: 3px;
+  @media (prefers-reduced-motion: reduce) {
+    opacity: 1;
+    animation: none;
+
+    svg {
+      animation: none;
+    }
   }
 `;
 
-const CrossContainer = styled.div`
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: ${props => props.theme.colors.primary};
-  font-size: 24px;
-  font-weight: bold;
-  animation: ${pulse} 2s ease-in-out infinite;
-  
-  @media (max-width: ${props => props.theme.breakpoints.mobile}) {
-    font-size: 20px;
-  }
+const Aviso = styled.p`
+  font-family: ${({ theme }) => theme.fonts.heading};
+  font-size: 1.2rem;
+  font-style: italic;
+  color: ${({ theme }) => theme.colors.textSecondary};
 `;
 
-const LoadingText = styled.p`
-  color: ${props => props.theme.colors.text};
-  font-size: 1.1rem;
-  text-align: center;
-  margin: 0;
-  animation: ${pulse} 2s ease-in-out infinite;
-  
-  @media (max-width: ${props => props.theme.breakpoints.mobile}) {
-    font-size: 1rem;
-    padding: 0 1rem;
-  }
+const Complemento = styled.p`
+  font-size: var(--tipo-nota);
+  color: ${({ theme }) => theme.colors.textSecondary};
 `;
 
-const SubText = styled.p`
-  color: ${props => props.theme.colors.textSecondary};
-  font-size: 0.9rem;
-  text-align: center;
-  margin-top: 0.5rem;
-  opacity: 0.8;
-  
-  @media (max-width: ${props => props.theme.breakpoints.mobile}) {
-    font-size: 0.85rem;
-    padding: 0 1rem;
-  }
-`;
-
-const LoadingScreen: React.FC<LoadingScreenProps> = ({ 
-  message = "Carregando...",
-  variant = "fullscreen",
+const LoadingScreen: React.FC<LoadingScreenProps> = ({
+  message = 'Carregando...',
+  variant = 'fullscreen',
   className,
-  ...props 
-}) => {
-  return (
-    <LoadingContainer 
-      variant={variant} 
-      className={className}
-      {...props}
+  ...props
+}) => (
+  <Caixa
+    $tela={variant === 'fullscreen'}
+    className={className}
+    role="status"
+    {...props}
+  >
+    <svg
+      viewBox="0 0 22 30"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      aria-hidden="true"
     >
-      <SpinnerContainer>
-        <Spinner />
-        <CrossContainer>✝</CrossContainer>
-      </SpinnerContainer>
-      
-      <LoadingText>{message}</LoadingText>
-      
-      {variant === 'fullscreen' && (
-        <SubText>
-          Preparando conteúdo espiritual para você...
-        </SubText>
-      )}
-    </LoadingContainer>
-  );
-};
+      <path d="M11 2V28M3 11H19M8.6 28H13.4M3 9.2V12.8M19 9.2V12.8" />
+    </svg>
 
-export default LoadingScreen; 
+    <Aviso>{message}</Aviso>
+
+    {variant === 'fullscreen' && (
+      <Complemento>Preparando conteúdo espiritual para você...</Complemento>
+    )}
+  </Caixa>
+);
+
+export default LoadingScreen;

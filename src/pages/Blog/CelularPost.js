@@ -3,18 +3,9 @@ import styled from 'styled-components';
 import { Helmet } from 'react-helmet';
 import { FiArrowLeft, FiPause, FiPlay } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
+import { Pagina, Topo } from '../../styles/pagina';
 
 const VOLUME = 0.15;
-
-const Pagina = styled.div`
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 104px 16px 72px;
-
-  @media (min-width: 768px) {
-    padding-top: 128px;
-  }
-`;
 
 const Voltar = styled(Link)`
   display: inline-flex;
@@ -27,22 +18,10 @@ const Voltar = styled(Link)`
   font-weight: 500;
   color: ${({ theme }) => theme.colors.textSecondary};
 
-  &:hover {
-    color: ${({ theme }) => theme.colors.titleColor};
-  }
-`;
-
-const Topo = styled.header`
-  text-align: center;
-  margin-bottom: 36px;
-
-  &::after {
-    content: '';
-    display: block;
-    width: 44px;
-    height: 1px;
-    margin: 24px auto 0;
-    background: ${({ theme }) => theme.colors.gold};
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: ${({ theme }) => theme.colors.titleColor};
+    }
   }
 `;
 
@@ -114,8 +93,10 @@ const BotaoTocar = styled.button`
   font-weight: 600;
   transition: border-color 0.2s ease;
 
-  &:hover {
-    border-color: currentColor;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: currentColor;
+    }
   }
 `;
 
@@ -131,18 +112,20 @@ const ErroMusica = styled.p`
 const PausaFlutuante = styled(BotaoTocar)`
   position: fixed;
   right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(16px + var(--seguro-baixo));
   z-index: ${({ theme }) => theme.zIndex.sticky};
   border-color: ${({ theme }) => theme.colors.primary};
   background: ${({ theme }) => theme.colors.primary};
   color: ${({ theme }) => theme.colors.white};
 
-  &:hover {
-    border-color: ${({ theme }) => theme.colors.primary};
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: ${({ theme }) => theme.colors.primary};
+    }
   }
 
   @media (max-width: 768px) {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(76px + var(--seguro-baixo));
   }
 `;
 
@@ -287,7 +270,7 @@ const CelularPost = () => {
   };
 
   return (
-    <Pagina>
+    <Pagina $largura="leitura">
       <Helmet>
         <title>Seu celular está destruindo sua vida - Blog Católico</title>
         <meta name="description" content="Uma reflexão sincera sobre como o uso do celular está afetando nossa capacidade de viver o momento presente e crescer espiritualmente." />
@@ -311,7 +294,7 @@ const CelularPost = () => {
         Voltar ao Blog
       </Voltar>
 
-      <Topo>
+      <Topo $filete>
         <Sobretitulo>Reflexões</Sobretitulo>
         <Titulo>Seu celular está destruindo sua vida (e não é do jeito que você pensa)</Titulo>
         <Meta>

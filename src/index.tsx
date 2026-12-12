@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
+import './styles/fontes.css';
 
 const rootElement = document.getElementById('root');
 
@@ -17,7 +18,7 @@ ReactDOM.createRoot(rootElement).render(
   </React.StrictMode>
 );
 
-// Service worker: deixa o site instalável e abre as páginas já visitadas sem internet.
+// Service worker: deixa o site instalável e guarda o site inteiro para abrir sem internet.
 // PUBLIC_URL vem do "homepage" do package.json ("/Apenas-um-Catolico").
 if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
   window.addEventListener('load', () => {

@@ -56,16 +56,14 @@ const Icone = styled.svg`
     animation: ${nascer} 4s ease-in-out infinite;
   }
 
-  .raios {
-    transform-box: view-box;
-    transform-origin: 17px 22px;
-    animation: ${girar} 24s linear infinite;
-  }
-
   .contas {
     transform-box: view-box;
     transform-origin: 17px 17px;
     animation: ${girar} 18s linear infinite;
+  }
+
+  .conta {
+    fill: ${({ theme }) => theme.colors.background};
   }
 
   .estrela {
@@ -87,27 +85,31 @@ const Icone = styled.svg`
   }
 `;
 
+// Todos no mesmo traço das medalhas e dos enfeites do tempo: contorno fino em ouro, sem forma cheia.
+const TRACO = {
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.3,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+};
+
 const IconeDaHora = ({ tipo }) => {
   if (tipo === 'sino')
     return (
       <Icone viewBox="0 0 34 34" aria-hidden="true">
         <g className="sino">
+          <circle cx="17" cy="4.8" r="1.7" {...TRACO} strokeWidth="1.1" />
           <path
-            d="M17 3 V6"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
+            d="M9.6 24C9.6 15 11.6 8 17 8C22.4 8 24.4 15 24.4 24L27 26.6H7Z"
+            {...TRACO}
           />
-          <path
-            d="M9 24 C9 14 11 7 17 7 C23 7 25 14 25 24 L27 26 H7 Z"
-            fill="currentColor"
-            opacity="0.9"
-          />
+          <path d="M10 21.6H24" {...TRACO} strokeWidth="0.9" opacity="0.7" />
           <circle
             className="badalo"
             cx="17"
-            cy="28.5"
-            r="2.2"
+            cy="29.6"
+            r="1.6"
             fill="currentColor"
           />
         </g>
@@ -116,67 +118,79 @@ const IconeDaHora = ({ tipo }) => {
   if (tipo === 'sol')
     return (
       <Icone viewBox="0 0 34 34" aria-hidden="true">
-        <g className="raios" opacity="0.7">
-          {Array.from({ length: 8 }, (_, i) => {
-            const a = (i * Math.PI) / 4;
+        {/* o sol nascendo: meio disco sobre a linha do horizonte, com os raios em leque */}
+        <g className="sol">
+          <path d="M10 25.4A7 7 0 0 1 24 25.4" {...TRACO} />
+          {[-80, -40, 0, 40, 80].map(graus => {
+            const a = ((graus - 90) * Math.PI) / 180;
             return (
               <line
-                key={i}
+                key={graus}
                 x1={17 + Math.cos(a) * 10}
-                y1={22 + Math.sin(a) * 10}
-                x2={17 + Math.cos(a) * 14}
-                y2={22 + Math.sin(a) * 14}
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
+                y1={25.4 + Math.sin(a) * 10}
+                x2={17 + Math.cos(a) * (graus === 0 ? 14.5 : 13)}
+                y2={25.4 + Math.sin(a) * (graus === 0 ? 14.5 : 13)}
+                {...TRACO}
+                strokeWidth="1.1"
               />
             );
           })}
         </g>
-        <circle className="sol" cx="17" cy="22" r="7" fill="currentColor" />
-        <path
-          d="M2 27 H32"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          opacity="0.6"
-        />
+        <path d="M3 27.6H31" {...TRACO} strokeWidth="1.1" />
+        <path d="M9 30.6H25" {...TRACO} strokeWidth="0.9" opacity="0.55" />
       </Icone>
     );
   if (tipo === 'terco')
     return (
       <Icone viewBox="0 0 34 34" aria-hidden="true">
         <g className="contas">
+          <circle
+            cx="17"
+            cy="17"
+            r="11.4"
+            {...TRACO}
+            strokeWidth="0.7"
+            opacity="0.55"
+          />
           {Array.from({ length: 10 }, (_, i) => {
             const a = (i * Math.PI) / 5;
             return (
               <circle
                 key={i}
-                cx={17 + Math.cos(a) * 11}
-                cy={17 + Math.sin(a) * 11}
-                r="2.2"
-                fill="currentColor"
+                className="conta"
+                cx={17 + Math.cos(a) * 11.4}
+                cy={17 + Math.sin(a) * 11.4}
+                r="1.9"
+                stroke="currentColor"
+                strokeWidth="1.1"
               />
             );
           })}
         </g>
-        <path
-          d="M17 13 V21 M14 16 H20"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
+        <path d="M17 12.4V21.8M14 15.4H20" {...TRACO} />
       </Icone>
     );
   return (
     <Icone viewBox="0 0 34 34" aria-hidden="true">
+      <path d="M21 5A12 12 0 1 0 29 23A10 10 0 1 1 21 5Z" {...TRACO} />
       <path
-        d="M21 5 A12 12 0 1 0 29 23 A10 10 0 1 1 21 5 Z"
-        fill="currentColor"
+        className="estrela"
+        d="M26 6.2V10.8M23.7 8.5H28.3"
+        {...TRACO}
+        strokeWidth="1"
       />
-      <circle className="estrela" cx="8" cy="7" r="1.4" fill="currentColor" />
-      <circle className="estrela" cx="5" cy="15" r="1" fill="currentColor" />
-      <circle className="estrela" cx="13" cy="3" r="1.1" fill="currentColor" />
+      <path
+        className="estrela"
+        d="M30.6 12.6V15.8M29 14.2H32.2"
+        {...TRACO}
+        strokeWidth="1"
+      />
+      <path
+        className="estrela"
+        d="M22.6 13.2V16.4M21 14.8H24.2"
+        {...TRACO}
+        strokeWidth="1"
+      />
     </Icone>
   );
 };

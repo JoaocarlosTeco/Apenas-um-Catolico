@@ -22,6 +22,7 @@ const TIPOS = {
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
   '.mp3': 'audio/mpeg',
+  '.woff2': 'font/woff2',
   '.map': 'application/json; charset=utf-8',
 };
 

@@ -17,102 +17,86 @@ interface ErrorBoundaryState {
   eventId: string | null;
 }
 
-// Styled Components
+// A tela de erro segue a página "não encontrada": título, filete dourado, uma frase e as saídas
 const ErrorContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  min-height: 400px;
-  padding: 2rem;
-  background: ${props => props.theme.colors.surface};
-  border-radius: ${props => props.theme.borderRadius?.lg || '16px'};
-  border: 2px solid ${props => props.theme.colors.error};
-  margin: 2rem auto;
-  max-width: 600px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 104px 16px 72px;
   text-align: center;
-`;
 
-const ErrorIcon = styled.div`
-  font-size: 4rem;
-  color: ${props => props.theme.colors.error};
-  margin-bottom: 1.5rem;
-  
-  @media (max-width: ${props => props.theme.breakpoints.mobile}) {
-    font-size: 3rem;
-    margin-bottom: 1rem;
+  @media (min-width: 768px) {
+    padding: 128px 16px 96px;
   }
 `;
 
-const ErrorTitle = styled.h2`
-  color: ${props => props.theme.colors.error};
-  font-size: 1.8rem;
-  margin-bottom: 1rem;
-  font-weight: 600;
-  
-  @media (max-width: ${props => props.theme.breakpoints.mobile}) {
-    font-size: 1.5rem;
-    margin-bottom: 0.75rem;
+const ErrorTitle = styled.h1`
+  color: ${props => props.theme.colors.titleColor};
+  font-size: clamp(2.2rem, 8vw, 3rem);
+  line-height: 1.1;
+
+  &::after {
+    content: '';
+    display: block;
+    width: 44px;
+    height: 1px;
+    margin: 22px auto 0;
+    background: ${props => props.theme.colors.gold};
   }
 `;
 
 const ErrorMessage = styled.p`
-  color: ${props => props.theme.colors.text};
-  font-size: 1.1rem;
-  line-height: 1.6;
-  margin-bottom: 2rem;
-  max-width: 500px;
-  
-  @media (max-width: ${props => props.theme.breakpoints.mobile}) {
-    font-size: 1rem;
-    margin-bottom: 1.5rem;
-  }
+  margin: 22px 0 32px;
+  font-size: 1.15rem;
+  font-style: italic;
+  line-height: 1.65;
+  color: ${props => props.theme.colors.textSecondary};
 `;
 
 const ErrorActions = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  align-items: center;
   justify-content: center;
-  
-  @media (max-width: ${props => props.theme.breakpoints.mobile}) {
-    flex-direction: column;
-    width: 100%;
-  }
+  gap: 14px 26px;
 `;
 
 const ErrorButton = styled.button<{ variant?: 'primary' | 'secondary' }>`
-  padding: 0.75rem 1.5rem;
-  border-radius: ${props => props.theme.borderRadius?.md || '8px'};
-  font-size: 1rem;
-  font-weight: 500;
+  min-height: 46px;
+  font-family: ${props => props.theme.fonts.ui};
+  font-size: 0.9rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
-  border: none;
-  
+  touch-action: manipulation;
+  transition: background-color var(--tempo) var(--curva), text-decoration-color var(--tempo) var(--curva);
+
   ${props => props.variant === 'primary' ? `
+    padding: 0 22px;
+    border-radius: 3px;
+    border: 1px solid ${props.theme.colors.primary};
     background: ${props.theme.colors.primary};
-    color: white;
-    
-    &:hover {
-      background: ${props.theme.colors.secondary};
-      transform: translateY(-2px);
+    color: ${props.theme.colors.white};
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: color-mix(in srgb, ${props.theme.colors.primary} 85%, black);
+      }
     }
   ` : `
-    background: transparent;
-    color: ${props.theme.colors.primary};
-    border: 2px solid ${props.theme.colors.primary};
-    
-    &:hover {
-      background: ${props.theme.colors.primary};
-      color: white;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: ${props.theme.colors.accent};
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    text-decoration-color: ${props.theme.colors.borderColor};
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        text-decoration-color: currentColor;
+      }
     }
   `}
-  
-  @media (max-width: ${props => props.theme.breakpoints.mobile}) {
-    width: 100%;
-    padding: 1rem;
-  }
 `;
 
 const ErrorDetails = styled.details`
@@ -126,8 +110,10 @@ const ErrorDetails = styled.details`
     font-size: 0.9rem;
     margin-bottom: 1rem;
     
-    &:hover {
-      color: ${props => props.theme.colors.primary};
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: ${props => props.theme.colors.primary};
+      }
     }
   }
 `;
@@ -244,7 +230,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   };
 
   handleGoHome = (): void => {
-    window.location.href = '/';
+    window.location.href = `${process.env.PUBLIC_URL || ''}/`;
   };
 
   render(): ReactNode {
@@ -258,28 +244,25 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
       }
 
       return (
-        <ErrorContainer>
-          <ErrorIcon>⚠️</ErrorIcon>
-          
-          <ErrorTitle>Oops! Algo deu errado</ErrorTitle>
-          
+        <ErrorContainer role="alert">
+          <ErrorTitle>Algo deu errado</ErrorTitle>
+
           <ErrorMessage>
-            Ocorreu um erro inesperado. Nossos desenvolvedores foram notificados 
-            e estão trabalhando para resolver o problema. Por favor, tente uma das 
-            opções abaixo.
+            Esta página teve um erro e não pôde ser mostrada. Tente de novo; se
+            continuar, recarregue ou volte para o início.
           </ErrorMessage>
 
           <ErrorActions>
             <ErrorButton variant="primary" onClick={this.handleReset}>
-              Tentar Novamente
+              Tentar de novo
             </ErrorButton>
-            
+
             <ErrorButton variant="secondary" onClick={this.handleReload}>
-              Recarregar Página
+              Recarregar a página
             </ErrorButton>
-            
+
             <ErrorButton variant="secondary" onClick={this.handleGoHome}>
-              Ir para Início
+              Ir para o início
             </ErrorButton>
           </ErrorActions>
 

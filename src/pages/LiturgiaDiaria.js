@@ -16,6 +16,8 @@ import {
   FiPlus,
   FiShare2,
 } from 'react-icons/fi';
+import { ReferenciaDaLiturgia } from '../components/RefBiblia';
+import { versalete } from '../styles/pagina';
 import { CORES, diaLiturgico } from '../services/calendarioLiturgico';
 import {
   buscarLiturgia,
@@ -28,8 +30,8 @@ import { tempoLiturgico, TEMPOS } from '../services/anoLiturgico';
 
 // Tempo, ciclo dos domingos (A, B, C) e ciclo dos dias de semana (I, II) da data aberta
 const Ciclos = styled.p`
-  margin-top: 8px;
-  font-size: 0.8rem;
+  margin-top: 6px;
+  font-size: 0.95rem;
   color: ${({ theme }) => theme.colors.textSecondary};
 `;
 
@@ -41,20 +43,18 @@ const tom = (theme, cor) =>
 const FONTE_MIN = 15;
 const FONTE_MAX = 26;
 
+// A página inteira fica na coluna de leitura: o seletor de dias, as abas e o texto
+// começam na mesma margem, como numa página de livro.
 const Container = styled.div`
-  max-width: 720px;
+  max-width: calc(var(--medida) + 2 * var(--borda-pagina));
   margin: 0 auto;
-  padding: 104px 16px 72px;
-
-  @media (min-width: 768px) {
-    padding-top: 128px;
-  }
+  padding: var(--topo-pagina) var(--borda-pagina) var(--esp-8);
 `;
 
 const Topo = styled.header`
   text-align: center;
-  margin-bottom: 28px;
-  padding-bottom: 24px;
+  margin-bottom: var(--esp-5);
+  padding-bottom: var(--esp-5);
   border-bottom: 1px solid ${({ theme }) => theme.colors.borderColor};
 `;
 
@@ -90,8 +90,10 @@ const Seta = styled.button`
     height: 20px;
   }
 
-  &:hover {
-    border-color: currentColor;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: currentColor;
+    }
   }
 
   &:active {
@@ -130,7 +132,7 @@ const BotaoDia = styled.button`
   align-items: center;
   justify-content: center;
   gap: 3px;
-  border-radius: 10px;
+  border-radius: 4px;
   background: ${({ $cor, $escolhido, theme }) =>
     $escolhido
       ? theme.colors.primary
@@ -180,16 +182,18 @@ const BotaoAtalho = styled.button`
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: 3px;
   border: 1px solid ${({ theme }) => theme.colors.borderColor};
   font-size: 0.85rem;
   font-weight: 600;
   color: ${({ theme }) => theme.colors.titleColor};
 
-  &:hover {
-    border-color: currentColor;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: currentColor;
+    }
   }
 `;
 
@@ -203,10 +207,12 @@ const DataEscondida = styled.input`
   pointer-events: none;
 `;
 
+// fica no pé da leitura, onde o dedo está quando a pessoa termina de ler
 const DicaDeslizar = styled.p`
   display: none;
-  width: 100%;
-  font-size: 0.85rem;
+  margin-top: var(--esp-6);
+  text-align: center;
+  font-size: 1rem;
   font-style: italic;
   color: ${({ theme }) => theme.colors.textSecondary};
 
@@ -217,37 +223,35 @@ const DicaDeslizar = styled.p`
 
 // ao trocar de dia, a leitura entra pelo lado de onde a pessoa veio
 const entrarDaDireita = keyframes`
-  from { opacity: 0; transform: translateX(32px); }
+  from { opacity: 0; transform: translateX(24px); }
   to { opacity: 1; transform: none; }
 `;
 const entrarDaEsquerda = keyframes`
-  from { opacity: 0; transform: translateX(-32px); }
+  from { opacity: 0; transform: translateX(-24px); }
   to { opacity: 1; transform: none; }
 `;
 const animacaoDeEntrada = direcao =>
   direcao === 1
     ? css`
-        animation: ${entrarDaDireita} 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+        animation: ${entrarDaDireita} var(--tempo-lento) var(--curva);
       `
     : direcao === -1
       ? css`
-          animation: ${entrarDaEsquerda} 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+          animation: ${entrarDaEsquerda} var(--tempo-lento) var(--curva);
         `
       : '';
 
 const DataExtenso = styled.p`
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  ${versalete}
   font-size: 1.1rem;
-  font-weight: 600;
-  font-variant: small-caps;
-  letter-spacing: 0.06em;
   color: ${({ theme }) => theme.colors.textSecondary};
   margin-bottom: 6px;
 `;
 
+// os nomes das festas são compridos: um passo abaixo do título das outras páginas
 const Titulo = styled.h1`
   color: ${({ theme }) => theme.colors.titleColor};
-  font-size: clamp(1.9rem, 7vw, 2.7rem);
+  font-size: clamp(1.75rem, 6.4vw, 2.4rem);
   line-height: 1.12;
   margin-bottom: 12px;
 `;
@@ -286,8 +290,8 @@ const Fonte = styled.div`
 `;
 
 const BotaoIcone = styled.button`
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -305,7 +309,7 @@ const BotaoCompartilhar = styled.button`
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: 3px;
   border: 1px solid ${({ theme }) => theme.colors.borderColor};
@@ -313,8 +317,10 @@ const BotaoCompartilhar = styled.button`
   font-size: 0.88rem;
   font-weight: 600;
 
-  &:hover {
-    border-color: currentColor;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: currentColor;
+    }
   }
 `;
 
@@ -350,20 +356,17 @@ const Cartao = styled.article`
 `;
 
 const Referencia = styled.p`
+  ${versalete}
   color: ${({ theme, $cor }) => tom(theme, $cor)};
-  font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 1.1rem;
-  font-weight: 600;
-  font-variant: small-caps;
-  letter-spacing: 0.06em;
   margin-bottom: 4px;
 `;
 
 const TituloLeitura = styled.h2`
   color: ${({ theme }) => theme.colors.titleColor};
-  font-size: clamp(1.45rem, 5vw, 1.8rem);
-  line-height: 1.25;
-  margin-bottom: 22px;
+  font-size: clamp(1.5rem, 5.2vw, 1.85rem);
+  line-height: 1.2;
+  margin-bottom: var(--esp-5);
 `;
 
 const Opcoes = styled.div`
@@ -385,27 +388,55 @@ const Opcao = styled.button`
 const Texto = styled.div`
   color: ${({ theme }) => theme.colors.text};
   font-size: ${({ $tamanho }) => $tamanho}px;
-  line-height: 1.8;
+  line-height: 1.72;
 
   p + p {
-    margin-top: 12px;
+    margin-top: 0.7em;
   }
 
-  sup {
+  /* a capitular: a primeira letra da leitura ocupa duas linhas, na cor litúrgica do dia */
+  p.abre::first-letter {
+    float: left;
+    margin: 0.09em 0.09em 0 0;
+    font-family: ${({ theme }) => theme.fonts.heading};
+    font-size: 3.7em;
+    font-weight: 600;
+    line-height: 0.8;
     color: ${({ theme, $cor }) => tom(theme, $cor)};
-    font-size: 0.65em;
-    font-weight: 700;
-    margin-right: 2px;
+  }
+
+  /* o número do versículo sobe sem empurrar a linha */
+  sup {
+    position: relative;
+    top: -0.5em;
+    vertical-align: baseline;
+    line-height: 0;
+    margin-right: 0.16em;
+    font-size: 0.62em;
+    font-weight: 600;
+    font-feature-settings: 'lnum';
+    color: ${({ theme, $cor }) => tom(theme, $cor)};
   }
 `;
 
+// o refrão do salmo: o "R." na cor do dia, pendurado na margem, e a resposta em itálico
 const Refrao = styled.p`
+  padding-left: 1.5em;
+  text-indent: -1.5em;
+  margin-bottom: var(--esp-5);
+  font-size: ${({ $tamanho }) => Math.round($tamanho * 1.12)}px;
   font-style: italic;
-  font-size: 1.15em;
+  line-height: 1.5;
   color: ${({ theme }) => theme.colors.titleColor};
-  padding-left: 16px;
-  margin-bottom: 18px;
-  border-left: 2px solid ${({ $cor }) => $cor};
+
+  b {
+    display: inline-block;
+    width: 1.5em;
+    text-indent: 0;
+    font-style: normal;
+    font-weight: 600;
+    color: ${({ theme, $cor }) => tom(theme, $cor)};
+  }
 `;
 
 const BlocoOracao = styled.section`
@@ -441,7 +472,7 @@ const Erro = styled.div`
 
   button {
     margin-top: 16px;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 20px;
     border-radius: ${({ theme }) => theme.borderRadius.md};
     background: ${({ theme }) => theme.colors.primary};
@@ -451,9 +482,9 @@ const Erro = styled.div`
 `;
 
 const Credito = styled.p`
-  margin-top: 24px;
+  margin-top: var(--esp-5);
   text-align: center;
-  font-size: 0.8rem;
+  font-size: 0.92rem;
   color: ${({ theme }) => theme.colors.textSecondary};
 `;
 
@@ -467,22 +498,29 @@ function lerTamanhoFonte() {
   return 19;
 }
 
-const TextoComVersiculos = ({ texto }) =>
-  texto
-    .split('\n')
-    .map((paragrafo, i) =>
-      paragrafo.trim() ? (
-        <p key={i}>
-          {separarVersiculos(paragrafo).map((parte, j) =>
-            parte.versiculo ? (
-              <sup key={j}>{parte.texto}</sup>
-            ) : (
-              <React.Fragment key={j}>{parte.texto}</React.Fragment>
-            )
-          )}
-        </p>
-      ) : null
+// Com "capitular", o primeiro parágrafo abre pela letra grande. Se ele começava pelo número
+// do versículo, o número sai: a referência logo acima já diz em que versículo a leitura começa.
+const TextoComVersiculos = ({ texto, capitular = false }) => {
+  let abriu = false;
+  return texto.split('\n').map((paragrafo, i) => {
+    if (!paragrafo.trim()) return null;
+    const abre = capitular && !abriu;
+    abriu = true;
+    let partes = separarVersiculos(paragrafo);
+    if (abre && partes[0]?.versiculo) partes = partes.slice(1);
+    return (
+      <p key={i} className={abre ? 'abre' : undefined}>
+        {partes.map((parte, j) =>
+          parte.versiculo ? (
+            <sup key={j}>{parte.texto}</sup>
+          ) : (
+            <React.Fragment key={j}>{parte.texto}</React.Fragment>
+          )
+        )}
+      </p>
     );
+  });
+};
 
 const Leitura = ({ itens, cor, tamanho, rotuloPadrao }) => {
   const [escolhida, setEscolhida] = useState(0);
@@ -505,11 +543,20 @@ const Leitura = ({ itens, cor, tamanho, rotuloPadrao }) => {
           ))}
         </Opcoes>
       )}
-      {item.referencia && <Referencia $cor={cor}>{item.referencia}</Referencia>}
+      {item.referencia && (
+        <Referencia $cor={cor}>
+          <ReferenciaDaLiturgia texto={item.referencia} />
+        </Referencia>
+      )}
       <TituloLeitura>{item.titulo || rotuloPadrao}</TituloLeitura>
-      {item.refrao && <Refrao $cor={cor}>R. {item.refrao}</Refrao>}
+      {item.refrao && (
+        <Refrao $cor={cor} $tamanho={tamanho}>
+          <b>R.</b>
+          {item.refrao}
+        </Refrao>
+      )}
       <Texto $cor={cor} $tamanho={tamanho}>
-        <TextoComVersiculos texto={item.texto} />
+        <TextoComVersiculos texto={item.texto} capitular={!item.refrao} />
       </Texto>
     </>
   );
@@ -543,6 +590,8 @@ const LiturgiaDiaria = () => {
 
   const [liturgia, setLiturgia] = useState(null);
   const [erro, setErro] = useState(false);
+  const semRede =
+    typeof navigator !== 'undefined' && navigator.onLine === false;
   const [tentativa, setTentativa] = useState(0);
   // ?aba=evangelho abre direto na aba pedida (a home usa isso)
   const [abaAtiva, setAbaAtiva] = useState(
@@ -789,9 +838,6 @@ const LiturgiaDiaria = () => {
               }}
             />
           </BotaoAtalho>
-          <DicaDeslizar>
-            Deslize o dedo sobre a leitura para trocar de dia.
-          </DicaDeslizar>
         </Atalhos>
         <DataExtenso>
           {dataExtenso.charAt(0).toUpperCase() + dataExtenso.slice(1)}
@@ -812,8 +858,9 @@ const LiturgiaDiaria = () => {
       {erro && (
         <Erro role="alert">
           <p>
-            Não foi possível carregar a liturgia agora. Confira sua conexão e
-            tente de novo.
+            {semRede
+              ? 'Você está sem internet e a liturgia deste dia não ficou guardada no aparelho. Hoje e os próximos dias ficam guardados sempre que o site abre com internet.'
+              : 'Não foi possível carregar a liturgia agora. Confira sua conexão e tente de novo.'}
           </p>
           <button type="button" onClick={() => setTentativa(t => t + 1)}>
             Tentar de novo
@@ -895,6 +942,10 @@ const LiturgiaDiaria = () => {
               />
             )}
           </Cartao>
+
+          <DicaDeslizar>
+            Deslize o dedo sobre a leitura para trocar de dia.
+          </DicaDeslizar>
 
           <Credito>
             Textos da liturgia:{' '}

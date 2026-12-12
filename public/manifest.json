@@ -1,7 +1,7 @@
 {
   "short_name": "Apenas um Católico",
   "name": "Apenas um Católico - Evangelização e Devoção",
-  "description": "Site católico dedicado à evangelização e devoção aos santos. Orações, história dos santos e recursos espirituais para a vida cristã.",
+  "description": "A liturgia de hoje, a Bíblia, a vida dos santos e orações para rezar todos os dias.",
   "icons": [
     {
       "src": "icons/icone-192.png",
@@ -25,8 +25,8 @@
   "id": "/Apenas-um-Catolico/",
   "start_url": "/Apenas-um-Catolico/",
   "display": "standalone",
-  "theme_color": "#0D2140",
-  "background_color": "#F3F7FC",
+  "theme_color": "#10203C",
+  "background_color": "#F6F2EA",
   "orientation": "portrait-primary",
   "scope": "/Apenas-um-Catolico/",
   "lang": "pt-BR",

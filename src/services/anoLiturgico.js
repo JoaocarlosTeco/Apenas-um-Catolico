@@ -216,6 +216,32 @@ const SOLENIDADES_FIXAS = [
   [12, 25, 'Natal do Senhor'],
 ];
 
+// "faltam 14 dias para o Natal do Senhor", mas "para São José" e "para Pentecostes"
+const ARTIGO = {
+  Epifania: 'a',
+  Batismo: 'o',
+  'Quarta-feira': 'a',
+  Domingo: 'o',
+  'Sexta-feira': 'a',
+  Ascensão: 'a',
+  Santíssima: 'a',
+  Sagrado: 'o',
+  '1º': 'o',
+  Sagrada: 'a',
+  Anunciação: 'a',
+  Natividade: 'a',
+  Assunção: 'a',
+  Fiéis: 'os',
+  Imaculada: 'a',
+  Natal: 'o',
+};
+
+/** O nome de uma celebração com o artigo que ele pede depois de "para" */
+export function comArtigo(nome) {
+  const artigo = ARTIGO[String(nome).split(' ')[0]];
+  return artigo ? `${artigo} ${nome}` : nome;
+}
+
 /** As próximas grandes celebrações a partir de hoje, já com a data deste ano */
 export function proximasCelebracoes(dia = new Date(), quantidade = 6) {
   const hoje = soDia(dia);

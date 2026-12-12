@@ -2,6 +2,11 @@ import { createGlobalStyle } from 'styled-components';
 
 // Visual de missal: papel marfim, azul-marinho, ouro velho só em detalhes,
 // texto longo em serifa de livro e cantos quase retos. Sem sombras nem gradientes.
+//
+// O site inteiro fala com duas famílias: Cormorant Garamond nos títulos e EB Garamond no
+// resto, controles incluídos (a "Garamond de Controles" é a mesma EB Garamond, um pouco
+// maior, declarada em fontes.css). As medidas de tipo, espaço e movimento ficam nas
+// variáveis do :root, mais abaixo: página nova usa essas, não inventa as próprias.
 
 const breakpoints = {
   mobile: '768px',
@@ -13,7 +18,7 @@ const breakpoints = {
 const fonts = {
   heading: "'Cormorant Garamond', Georgia, serif",
   body: "'EB Garamond', Georgia, serif",
-  ui: "'Inter', -apple-system, 'Segoe UI', sans-serif",
+  ui: "'Garamond de Controles', 'EB Garamond', Georgia, serif",
   sizes: {
     xs: '0.75rem',
     sm: '0.875rem',
@@ -140,10 +145,64 @@ export const darkTheme = {
 };
 
 const GlobalStyles = createGlobalStyle`
+  :root {
+    /* tipo: um passo para cada papel na página */
+    --tipo-abertura: clamp(2.1rem, 7.4vw, 3.4rem);
+    --tipo-pagina: clamp(2.3rem, 7.5vw, 3rem);
+    --tipo-secao: clamp(1.6rem, 5vw, 2.1rem);
+    --tipo-item: 1.4rem;
+    --tipo-leitura: 1.22rem;
+    --tipo-corpo: 1.08rem;
+    --tipo-nota: 1rem;
+    --tipo-versalete: 1.05rem;
+
+    /* espaço: sempre um destes */
+    --esp-1: 4px;
+    --esp-2: 8px;
+    --esp-3: 12px;
+    --esp-4: 16px;
+    --esp-5: 24px;
+    --esp-6: 32px;
+    --esp-7: 48px;
+    --esp-8: 72px;
+    --esp-9: 104px;
+
+    /* larguras: a coluna de leitura, a de listas e a página cheia */
+    --medida: 34rem;
+    --coluna: 720px;
+    --coluna-larga: 880px;
+    --pagina: 1120px;
+    --topo-pagina: 96px;
+
+    /* Áreas seguras do aparelho: o entalhe em cima e o risco de início embaixo. Só têm valor
+       com viewport-fit=cover (public/index.html); num navegador comum valem zero. */
+    --seguro-topo: env(safe-area-inset-top, 0px);
+    --seguro-baixo: env(safe-area-inset-bottom, 0px);
+
+    /* a margem da página nunca fica atrás do entalhe com o celular deitado */
+    --borda-pagina: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+
+    /* movimento: um toque, uma troca, uma entrada. Sempre desacelerando, nunca quicando */
+    --tempo-toque: 120ms;
+    --tempo: 220ms;
+    --tempo-pagina: 320ms;
+    --tempo-lento: 480ms;
+    --curva: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* altura da barra de navegação de baixo no celular (56 de toque + 1 de borda) */
+    --barra-inferior: 57px;
+
+    @media (min-width: 768px) {
+      --borda-pagina: max(24px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+      --topo-pagina: 124px;
+    }
+  }
+
   * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
   }
 
   html {
@@ -160,30 +219,37 @@ const GlobalStyles = createGlobalStyle`
     overflow-x: hidden;
     font-feature-settings: 'kern', 'liga', 'onum';
     -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    caret-color: ${props => props.theme.colors.gold};
+    accent-color: ${props => props.theme.colors.primary};
   }
 
   h1, h2, h3 {
     font-family: ${props => props.theme.fonts.heading};
     font-weight: 600;
     letter-spacing: 0;
+    text-wrap: balance;
   }
 
-  /* controles e navegação em sans, o resto é livro */
+  p, li, blockquote {
+    text-wrap: pretty;
+  }
+
+  /* controles e navegação na mesma serifa do livro, com algarismos alinhados */
   button, input, select, textarea, nav, label {
     font-family: ${props => props.theme.fonts.ui};
+    font-feature-settings: 'kern', 'liga', 'lnum';
   }
 
-  /* espaço para a barra de navegação de baixo no celular */
-  @media (max-width: 768px) {
-    body {
-      padding-bottom: calc(64px + env(safe-area-inset-bottom));
-    }
-  }
+  /* A barra de navegação de baixo (celular) cobre o fim da página. Quem abre o espaço para ela
+     é o rodapé (Footer.tsx), com --barra-inferior: o body tem altura fixa, então um
+     padding-bottom aqui não empurrava nada e a última linha do rodapé ficava escondida. */
 
   #root {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    min-height: 100dvh;
     overflow-x: hidden;
   }
 
@@ -201,11 +267,15 @@ const GlobalStyles = createGlobalStyle`
   a {
     color: ${props => props.theme.colors.accent};
     text-decoration: none;
-    transition: color 0.2s ease;
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+    transition: color var(--tempo) var(--curva);
   }
 
-  a:hover {
-    color: ${props => props.theme.colors.titleColor};
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      color: ${props => props.theme.colors.titleColor};
+    }
   }
 
   *:focus-visible {
@@ -219,23 +289,36 @@ const GlobalStyles = createGlobalStyle`
     cursor: pointer;
   }
 
+  /* O toque dispara na hora: sem isto alguns navegadores esperam para ver se vem um segundo
+     toque (o do zoom) antes de avisar o clique. */
+  a,
+  button,
+  summary,
+  [role='button'],
+  [role='tab'] {
+    touch-action: manipulation;
+  }
+
+  /* Botão não é texto: segurar o dedo nele não seleciona o rótulo. O texto das páginas
+     (leituras, orações, versículos) continua podendo ser selecionado e copiado. */
+  button,
+  summary,
+  [role='tab'] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Resposta ao toque: tudo que se toca esmaece na hora (o realce azul do navegador
+     está desligado lá em cima, então é este o sinal de que o toque pegou). */
+  a:active,
+  button:active:not(:disabled),
+  [role='button']:active {
+    opacity: 0.7;
+  }
+
   * {
     scrollbar-width: thin;
     scrollbar-color: ${props => props.theme.colors.borderColor} transparent;
-  }
-
-  /* Seções que surgem ao rolar (src/efeitos/useRevelarAoRolar.js) */
-  .revelar {
-    opacity: 0;
-    transform: translateY(28px);
-    transition:
-      opacity 0.7s ease,
-      transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .revelar.revelar-visivel {
-    opacity: 1;
-    transform: none;
   }
 
   @media (prefers-reduced-motion: reduce) {

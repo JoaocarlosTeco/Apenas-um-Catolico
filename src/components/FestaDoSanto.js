@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import styled from 'styled-components';
+import styled, { useTheme } from 'styled-components';
 import { Link } from 'react-router-dom';
 import { PiArrowRight } from 'react-icons/pi';
 import { Emblema } from './Emblemas';
@@ -9,7 +9,8 @@ import { diaLiturgico } from '../services/calendarioLiturgico';
 
 // No dia da festa de um dos santos do site, a home ganha uma faixa de festa com o efeito dele:
 // pássaros para Francisco, rosas para Teresinha (e uma chuva de rosas na tela ao abrir),
-// estrelas douradas para Padre Pio e para Nossa Senhora.
+// três estrelinhas no canto para Padre Pio e para Nossa Senhora.
+// A faixa usa a paleta da página do santo, a clara de dia e a escura no tema escuro.
 
 const Faixa = styled(Link)`
   position: relative;
@@ -26,13 +27,17 @@ const Faixa = styled(Link)`
   background: ${({ $fundo }) => $fundo};
   color: ${({ $texto }) => $texto};
 
-  &:hover {
-    color: ${({ $texto }) => $texto};
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: ${({ $texto }) => $texto};
+    }
   }
 
-  &:hover span {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover span {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
 
   > svg {
@@ -40,18 +45,17 @@ const Faixa = styled(Link)`
     height: 64px;
   }
 
-  small {
+  /* a frase que abre a faixa: corre para dentro do nome da festa, como uma rubrica */
+  em {
     display: block;
-    font-family: ${({ theme }) => theme.fonts.heading};
-    font-size: 1.05rem;
-    font-weight: 600;
-    font-variant: small-caps;
-    letter-spacing: 0.08em;
+    font-size: 1.08rem;
+    line-height: 1.3;
     color: ${({ $cor }) => $cor};
   }
 
   strong {
     display: block;
+    margin-top: 2px;
     font-family: ${({ theme }) => theme.fonts.heading};
     font-size: clamp(1.35rem, 5vw, 1.7rem);
     line-height: 1.15;
@@ -77,17 +81,26 @@ const Efeito = styled.div`
   color: ${({ $cor }) => $cor};
 `;
 
+// As três estrelas do véu de Nossa Senhora nos ícones antigos. Ficam no canto de cima,
+// na altura da primeira linha, que é curta: assim nunca passam por cima do nome da festa.
+const TRES_ESTRELAS = [
+  { x: 86, y: 11, tamanho: 11 },
+  { x: 93.5, y: 24, tamanho: 7 },
+  { x: 78.5, y: 8, tamanho: 6 },
+];
+
 function efeitoDo(slug, cor) {
   if (slug === 'sao-francisco')
     return <Passaros cor="currentColor" faixa={60} />;
   if (slug === 'santa-teresinha')
     return <ChuvaDeRosas quantidade={10} semente={9} />;
   if (slug === 'padre-pio')
-    return <Estrelas cor="#E0B25A" quantidade={10} semente={23} />;
-  return <Estrelas cor={cor} />;
+    return <Estrelas cor="#E0B25A" pontos={TRES_ESTRELAS} />;
+  return <Estrelas cor={cor} pontos={TRES_ESTRELAS} />;
 }
 
 const FestaDoSanto = ({ dia }) => {
+  const theme = useTheme();
   const info = diaLiturgico(dia);
   const celebracao = [info.principal, ...info.outras].find(c => c?.santo);
   const santo = celebracao ? santoPorSlug(celebracao.santo) : null;
@@ -101,8 +114,13 @@ const FestaDoSanto = ({ dia }) => {
   }, [chuva]);
 
   if (!santo) return null;
-  const claro = santo.paleta?.claro || {};
-  const cor = santo.cores.principal;
+  const noEscuro = theme.modo === 'escuro';
+  const paleta = santo.paleta?.[noEscuro ? 'escuro' : 'claro'] || {};
+  // sobre fundo escuro a cor do santo some: quem aparece é o brilho dele
+  const cor =
+    noEscuro || paleta.modo === 'escuro'
+      ? santo.cores.brilho
+      : santo.cores.principal;
   const chamada =
     santo.slug === 'nossa-senhora'
       ? 'Conhecer Nossa Senhora'
@@ -113,19 +131,19 @@ const FestaDoSanto = ({ dia }) => {
       {chuva && <ChuvaDeRosas fixa quantidade={26} semente={31} />}
       <Faixa
         to={`/santos/${santo.slug}`}
-        $cor={claro.modo === 'escuro' ? santo.cores.brilho : cor}
-        $fundo={claro.fundo || '#fbf8f1'}
-        $texto={claro.titulo || '#14284b'}
+        $cor={cor}
+        $fundo={
+          (noEscuro ? paleta.cartao : paleta.fundo) ||
+          theme.colors.cardBackground
+        }
+        $texto={paleta.titulo || theme.colors.titleColor}
       >
-        <Efeito
-          aria-hidden="true"
-          $cor={claro.modo === 'escuro' ? santo.cores.brilho : cor}
-        >
+        <Efeito aria-hidden="true" $cor={cor}>
           {efeitoDo(santo.slug, santo.cores.brilho)}
         </Efeito>
         <Emblema slug={santo.slug} />
         <div>
-          <small>Hoje é dia de festa</small>
+          <em>Hoje é dia de festa</em>
           <strong>{celebracao.nome}</strong>
           <span>
             {chamada} <PiArrowRight aria-hidden="true" />

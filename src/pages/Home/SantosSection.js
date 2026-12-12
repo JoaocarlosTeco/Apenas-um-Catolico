@@ -8,44 +8,50 @@ import { santos } from '../../data/santos';
 // Sem foto e sem cartão: as medalhas lado a lado, como numa vitrine de santinhos.
 
 const Secao = styled.section`
-  margin-top: 64px;
-  padding: 56px 16px;
+  margin-top: var(--esp-8);
+  padding: var(--esp-8) var(--borda-pagina);
   background: ${({ theme }) => theme.colors.cardBackground};
   border-top: 1px solid ${({ theme }) => theme.colors.borderColor};
   border-bottom: 1px solid ${({ theme }) => theme.colors.borderColor};
 
-  @media (min-width: 768px) {
-    margin-top: 88px;
-    padding: 72px 24px;
+  @media (min-width: 900px) {
+    margin-top: var(--esp-9);
   }
 `;
 
 const Conteudo = styled.div`
-  max-width: 1120px;
+  max-width: var(--pagina);
   margin: 0 auto;
 `;
 
 const Cabecalho = styled.div`
   text-align: center;
-  margin-bottom: 36px;
-
-  small {
-    display: block;
-    font-family: ${({ theme }) => theme.fonts.heading};
-    font-size: 1.05rem;
-    font-weight: 600;
-    font-variant: small-caps;
-    letter-spacing: 0.08em;
-    color: ${({ theme }) => theme.colors.accent};
-    margin-bottom: 2px;
-  }
+  margin-bottom: var(--esp-7);
 
   h2 {
     font-size: clamp(1.8rem, 6vw, 2.4rem);
     line-height: 1.1;
     color: ${({ theme }) => theme.colors.titleColor};
   }
+
+  /* a festa que vem a seguir, dita numa frase em vez de um cartão */
+  p {
+    max-width: 30em;
+    margin: var(--esp-2) auto 0;
+    font-size: 1.15rem;
+    font-style: italic;
+    line-height: 1.5;
+    color: ${({ theme }) => theme.colors.textSecondary};
+  }
+
+  p a {
+    color: ${({ theme }) => theme.colors.titleColor};
+    text-decoration: underline;
+    text-decoration-color: ${({ theme }) => theme.colors.gold};
+  }
 `;
+
+const quandoFalta = n => (n === 1 ? 'amanhã' : `daqui a ${n} dias`);
 
 const Vitrine = styled.ul`
   list-style: none;
@@ -80,15 +86,17 @@ const Santo = styled(Link)`
     padding: 8px 24px;
   }
 
-  &:hover {
-    color: ${({ theme }) => theme.colors.text};
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: ${({ theme }) => theme.colors.text};
+    }
   }
 
   /* a medalha gira como moeda ao passar o mouse, tocar ou focar pelo teclado */
   svg {
     width: 104px;
     height: 104px;
-    transition: transform 0.9s cubic-bezier(0.3, 1.4, 0.5, 1);
+    transition: transform 0.9s var(--curva);
   }
 
   &:hover svg,
@@ -143,12 +151,21 @@ const Santo = styled(Link)`
   }
 `;
 
-const SantosSection = () => (
+const SantosSection = ({ proxima }) => (
   <Secao aria-labelledby="titulo-santos">
     <Conteudo>
       <Cabecalho>
-        <small>Os santos da casa</small>
         <h2 id="titulo-santos">Quatro vidas para conhecer</h2>
+        {proxima && (
+          <p>
+            Próxima festa:{' '}
+            <Link to={`/santos/${proxima.santo}`}>{proxima.nome}</Link>,{' '}
+            {quandoFalta(proxima.faltam)}.
+            {proxima.novena && proxima.faltam > 8
+              ? ' Dá tempo de rezar a novena antes.'
+              : ''}
+          </p>
+        )}
       </Cabecalho>
       <Vitrine>
         {santos.map(santo => (

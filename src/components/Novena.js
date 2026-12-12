@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 import { PiArrowCounterClockwise } from 'react-icons/pi';
+import { toque, versalete } from '../styles/pagina';
 
 // Novena de nove dias. O progresso fica salvo neste aparelho (localStorage),
 // para a pessoa voltar no dia seguinte e continuar de onde parou.
 // Cada dia rezado ganha um aro de ouro e um visto. Tudo que se mexe para quando
 // o sistema pede menos movimento.
+// A folha é composta como um santinho: tudo no eixo do meio, a oração entre dois filetes de ouro.
 
 const lerFeitos = chave => {
   try {
@@ -109,58 +111,72 @@ const subir = keyframes`
   }
 `;
 
+// A cor do santo clareia no tema escuro para continuar legível como texto
+const tinta = (theme, cor) =>
+  theme.modo === 'escuro' ? `color-mix(in srgb, ${cor} 55%, white)` : cor;
+
+const ouroDoTema = theme =>
+  theme.modo === 'escuro' ? OURO_CLARO : OURO_ESCURO;
+
 const Caixa = styled.div`
   border-radius: 4px;
-  padding: 20px;
+  padding: var(--esp-6) var(--esp-5);
   background: ${({ theme }) => theme.colors.cardBackground};
   border: 1px solid ${({ theme }) => theme.colors.borderColor};
+  text-align: center;
 
   @media (min-width: 768px) {
-    padding: 28px;
+    padding: var(--esp-7);
   }
 `;
 
 const Quando = styled.p`
-  font-size: 0.9rem;
-  line-height: 1.6;
+  max-width: 30em;
+  margin: 0 auto var(--esp-6);
+  font-size: var(--tipo-nota);
+  font-style: italic;
+  line-height: 1.55;
   color: ${({ theme }) => theme.colors.textSecondary};
-  margin-bottom: 18px;
 `;
 
 const Progresso = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: ${({ theme }) => theme.colors.titleColor};
+  justify-content: center;
+  gap: 0 var(--esp-4);
+  min-height: 44px;
+  margin-bottom: var(--esp-5);
+  font-size: var(--tipo-nota);
+  color: ${({ theme }) => theme.colors.textSecondary};
 `;
 
 const Numero = styled.span`
   display: inline-block;
   min-width: 0.65em;
   text-align: center;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 600;
+  color: ${({ theme }) => theme.colors.titleColor};
 
   @media (prefers-reduced-motion: no-preference) {
     ${({ $sentido }) =>
       $sentido !== 0 &&
       css`
-        animation: ${$sentido > 0 ? entrarSubindo : entrarDescendo} 0.3s
-          ease-out;
+        animation: ${$sentido > 0 ? entrarSubindo : entrarDescendo}
+          var(--tempo-pagina) var(--curva);
       `}
   }
 `;
 
 // Região viva: fica vazia e só fala quando a novena se completa
 const Mensagem = styled.span`
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.1rem;
+  font-family: ${({ theme }) => theme.fonts.heading};
+  font-size: 1.25rem;
   font-style: italic;
   font-weight: 600;
   line-height: 1.25;
+  color: ${({ theme }) => theme.colors.titleColor};
 
   > span {
     display: inline-block;
@@ -168,7 +184,7 @@ const Mensagem = styled.span`
 
   @media (prefers-reduced-motion: no-preference) {
     > span {
-      animation: ${surgir} 0.6s ease-out 0.25s backwards;
+      animation: ${surgir} 0.6s var(--curva) 0.25s backwards;
     }
   }
 `;
@@ -183,7 +199,7 @@ const Dias = styled.div`
   grid-template-columns: repeat(10, minmax(0, 1fr));
   row-gap: 8px;
   max-width: 300px;
-  margin: 0 auto 20px;
+  margin: 0 auto var(--esp-2);
 
   /* no celular, cinco em cima e quatro embaixo: cada dia com 44px de toque */
   > * {
@@ -197,7 +213,7 @@ const Dias = styled.div`
   @media (min-width: 600px) {
     grid-template-columns: repeat(9, minmax(0, 1fr));
     gap: 8px;
-    max-width: none;
+    max-width: 480px;
 
     > :nth-child(n) {
       grid-column: auto;
@@ -217,21 +233,26 @@ const Dia = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.85rem;
-  font-weight: 700;
-  border: 2px solid
-    ${({ $cor, $aberto, theme }) => ($aberto ? $cor : theme.colors.borderColor)};
+  font-family: ${({ theme }) => theme.fonts.heading};
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+  border: 1.5px solid
+    ${({ $cor, $aberto, theme }) =>
+      $aberto ? tinta(theme, $cor) : theme.colors.borderColor};
   background: transparent;
-  color: ${({ $feito, theme }) => ($feito ? '#fff' : theme.colors.text)};
+  color: ${({ $aberto, theme }) =>
+    $aberto ? theme.colors.titleColor : theme.colors.textSecondary};
 
-  /* o disco que enche o dia rezado */
+  /* o dia rezado ganha um fundo leve da cor do santo, sem disco cheio */
   &::before {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
     border-radius: 50%;
-    background: ${({ $cor }) => $cor};
+    background: ${({ $cor, theme }) =>
+      `color-mix(in srgb, ${tinta(theme, $cor)} 14%, transparent)`};
     transform: scale(${({ $feito }) => ($feito ? 1 : 0)});
   }
 
@@ -252,15 +273,15 @@ const Dia = styled.button`
   .aro {
     fill: none;
     stroke: ${OURO};
-    stroke-width: 1.6;
+    stroke-width: 1.4;
     stroke-dasharray: ${ARO.toFixed(2)};
     stroke-dashoffset: ${({ $feito }) => ($feito ? 0 : ARO.toFixed(2))};
   }
 
   .visto {
     fill: none;
-    stroke: #fff;
-    stroke-width: 2.6;
+    stroke: ${({ theme }) => ouroDoTema(theme)};
+    stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-dasharray: ${VISTO};
@@ -269,15 +290,15 @@ const Dia = styled.button`
 
   @media (prefers-reduced-motion: no-preference) {
     transition:
-      border-color 0.2s ease,
-      color 0.2s ease;
+      border-color var(--tempo) var(--curva),
+      color var(--tempo) var(--curva);
 
-    /* ao marcar: o disco enche, o aro de ouro se desenha e depois o visto */
+    /* ao marcar: o fundo enche, o aro de ouro se desenha e depois o visto */
     ${({ $feito }) =>
       $feito
         ? css`
             &::before {
-              transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+              transition: transform 0.4s var(--curva);
             }
             .numero {
               transition:
@@ -311,8 +332,8 @@ const Dia = styled.button`
     ${({ $intro }) =>
       $intro &&
       css`
-        animation: ${acenderDia} 0.5s cubic-bezier(0.2, 0.7, 0.3, 1)
-          calc(var(--ordem) * 40ms) backwards;
+        animation: ${acenderDia} 0.5s var(--curva) calc(var(--ordem) * 40ms)
+          backwards;
         animation-play-state: ${$intro === 'espera' ? 'paused' : 'running'};
       `}
   }
@@ -337,7 +358,7 @@ const Faisca = styled.span`
   position: absolute;
   display: block;
   opacity: 0;
-  animation: ${subir} 1s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  animation: ${subir} 1s var(--curva) forwards;
 
   svg {
     display: block;
@@ -346,65 +367,114 @@ const Faisca = styled.span`
   }
 `;
 
+// O dia aberto: o número corre na mesma linha do tema, a reflexão vem em letra de leitura
+// e a oração fica entre dois filetes de ouro, como nos santinhos.
 const DiaAberto = styled.div`
-  small {
-    display: block;
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: 1.05rem;
+  h3 {
+    max-width: 18em;
+    margin: 0 auto;
+    font-family: ${({ theme }) => theme.fonts.heading};
+    font-size: clamp(1.5rem, 5.4vw, 1.8rem);
     font-weight: 600;
-    font-variant: small-caps;
-    letter-spacing: 0.05em;
-    color: ${({ $cor }) => $cor};
-    margin-bottom: 2px;
+    line-height: 1.2;
+    color: ${({ theme }) => theme.colors.titleColor};
   }
 
-  h3 {
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: 1.35rem;
-    color: ${({ theme }) => theme.colors.titleColor};
-    margin-bottom: 10px;
+  h3 .dia {
+    ${versalete}
+    font-size: 0.72em;
+    color: ${({ $cor, theme }) => tinta(theme, $cor)};
+  }
+
+  h3 .dia::after {
+    content: '·';
+    margin: 0 0.4em;
+    color: ${OURO};
   }
 
   > p {
-    line-height: 1.7;
-    margin-bottom: 14px;
+    max-width: 30em;
+    margin: var(--esp-3) auto 0;
+    font-size: var(--tipo-corpo);
+    line-height: 1.65;
   }
 
   blockquote {
-    font-family: 'Cormorant Garamond', Georgia, serif;
+    max-width: 26em;
+    margin: var(--esp-6) auto 0;
+    font-family: ${({ theme }) => theme.fonts.heading};
+    font-size: 1.28rem;
     font-style: italic;
-    line-height: 1.75;
-    padding: 14px 16px;
-    border-left: 3px solid ${({ $cor }) => $cor};
-    background: ${({ theme }) => theme.colors.background};
-    margin-bottom: 8px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: ${({ theme }) => theme.colors.titleColor};
+    text-wrap: pretty;
+  }
+
+  blockquote::before,
+  blockquote::after {
+    content: '';
+    display: block;
+    width: 44px;
+    height: 1px;
+    margin: 0 auto var(--esp-5);
+    background: ${OURO};
+  }
+
+  blockquote::after {
+    margin: var(--esp-5) auto 0;
   }
 `;
 
 const Passos = styled.p`
-  font-size: 0.85rem;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  margin-bottom: 18px;
+  && {
+    font-size: var(--tipo-nota);
+    font-style: italic;
+    color: ${({ theme }) => theme.colors.textSecondary};
+    margin-top: var(--esp-5);
+  }
 `;
 
 const Botoes = styled.div`
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  justify-content: center;
+  margin-top: var(--esp-5);
 `;
 
 const Botao = styled.button`
+  ${toque}
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  min-height: 46px;
-  padding: 0 20px;
+  width: 100%;
+  max-width: 320px;
+  min-height: 52px;
+  padding: 0 24px;
   border-radius: 3px;
-  font-weight: 700;
+  font-size: 1.02rem;
+  font-weight: 600;
   background: ${({ $cor, $leve }) => ($leve ? 'transparent' : $cor)};
   color: ${({ $leve, theme }) => ($leve ? theme.colors.text : '#fff')};
   border: 1px solid
     ${({ $cor, $leve, theme }) => ($leve ? theme.colors.borderColor : $cor)};
+  touch-action: manipulation;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      filter: brightness(1.08);
+    }
+  }
+`;
+
+const BotaoLeve = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 0.95rem;
+  color: ${({ theme }) => theme.colors.textSecondary};
 `;
 
 const Novena = ({ slug, novena, cor }) => {
@@ -477,34 +547,6 @@ const Novena = ({ slug, novena, cor }) => {
   return (
     <Caixa>
       <Quando>{novena.quando}</Quando>
-      <Progresso>
-        <span>
-          {!completa && (
-            <>
-              <Numero key={feitos.length} $sentido={sentido}>
-                {feitos.length}
-              </Numero>{' '}
-              de 9 dias rezados
-            </>
-          )}
-          <Mensagem aria-live="polite">
-            {completa && (
-              <span key={festa}>Novena completa! Nove dias de oração.</span>
-            )}
-          </Mensagem>
-        </span>
-        {feitos.length > 0 && (
-          <Botao
-            type="button"
-            $leve
-            $cor={cor}
-            style={{ minHeight: 44, padding: '0 12px', fontSize: '0.8rem' }}
-            onClick={recomecar}
-          >
-            <PiArrowCounterClockwise aria-hidden="true" /> Recomeçar
-          </Botao>
-        )}
-      </Progresso>
 
       <Fileira ref={fileira}>
         <Dias role="group" aria-label="Dias da novena">
@@ -561,9 +603,34 @@ const Novena = ({ slug, novena, cor }) => {
         )}
       </Fileira>
 
+      <Progresso>
+        <span>
+          {!completa && (
+            <>
+              <Numero key={feitos.length} $sentido={sentido}>
+                {feitos.length}
+              </Numero>{' '}
+              de 9 dias rezados
+            </>
+          )}
+          <Mensagem aria-live="polite">
+            {completa && (
+              <span key={festa}>Novena completa! Nove dias de oração.</span>
+            )}
+          </Mensagem>
+        </span>
+        {feitos.length > 0 && (
+          <BotaoLeve type="button" onClick={recomecar}>
+            <PiArrowCounterClockwise aria-hidden="true" /> Recomeçar
+          </BotaoLeve>
+        )}
+      </Progresso>
+
       <DiaAberto $cor={cor} aria-live="polite">
-        <small>{`${aberto + 1}º dia`}</small>
-        <h3>{dia.tema}</h3>
+        <h3>
+          <span className="dia">{`${aberto + 1}º dia`}</span>
+          {dia.tema}
+        </h3>
         <p>{dia.reflexao}</p>
         <blockquote>{novena.oracao}</blockquote>
         <Passos>Depois, reze um Pai-Nosso, uma Ave-Maria e um Glória.</Passos>

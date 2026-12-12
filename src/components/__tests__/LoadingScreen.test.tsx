@@ -24,10 +24,12 @@ describe('LoadingScreen', () => {
     expect(screen.queryByText('Preparando conteúdo espiritual para você...')).not.toBeInTheDocument();
   });
 
-  it('deve ter o símbolo da cruz', () => {
+  it('deve ter a cruz desenhada e avisar o leitor de tela', () => {
     render(<LoadingScreen />);
-    
-    expect(screen.getByText('✝')).toBeInTheDocument();
+
+    const aviso = screen.getByRole('status');
+    expect(aviso).toBeInTheDocument();
+    expect(aviso.querySelector('svg')).toBeInTheDocument();
   });
 
   it('deve aplicar className customizada', () => {

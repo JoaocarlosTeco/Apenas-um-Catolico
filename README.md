@@ -26,6 +26,7 @@ Site católico para rezar todos os dias: a liturgia de hoje, a vida dos santos, 
 - **Aprofundamento em cada santo.** Como reconhecer nas imagens, escritos com a fonte, frases famosas que não são do santo, lugares para visitar, o que ler e uma novena de nove dias que guarda o progresso no aparelho.
 - **Música de cada santo.** Cantos do Missionário Shalom e da Comunidade Católica Shalom pelos vídeos oficiais no YouTube: "Nada ter pra tudo dar / Doce é sentir" para Francisco, "O Elevador" para Teresinha, "Fica, Senhor, comigo" para Pio e "Todo Teu, ó Mãe" para Nossa Senhora. O player abre pequeno no lugar do botão, só depois de um clique, e repete a música. Cada santo também tem uma gravação livre do Wikimedia Commons cadastrada como alternativa (`src/data/musicas.js`).
 - **Orações.** Lista compacta por momento do dia e por categoria, busca sem acento e um leitor que abre a oração inteira, com link próprio (`/oracao?oracao=angelus`).
+- **Bíblia.** A tradução católica do Pe. Antônio Pereira de Figueiredo, em domínio público, com a grafia atualizada. Leitura por capítulo com os versículos numerados, Salmos com a numeração hebraica ao lado (Sl 22(23)), busca por passagem (`Jo 3,16`, `1Cor 13`) ou por palavras, com o trecho exato no topo, marcação em quatro cores, copiar e enviar com a referência, "continuar de onde parou" e quatro planos de leitura com o progresso de cada dia. Marcações, planos e a última leitura ficam só no aparelho. Por enquanto são 50 dos 73 livros, com o Novo Testamento inteiro; os outros aparecem como "em transcrição".
 - **Laudes e Blog.** As Laudes são um roteiro local, porque não existe API pública do Ofício em português.
 - **Efeitos que contam alguma coisa.** Tudo em CSS, decorativo e parado para quem pede menos movimento no sistema:
   - a cruz da logo se desenha ao abrir o site e as seções surgem ao rolar;
@@ -38,7 +39,7 @@ Site católico para rezar todos os dias: a liturgia de hoje, a vida dos santos, 
   - uma vela por intenção, acesa por 24 horas, com a intenção guardada só no aparelho;
   - no calendário, o mês desliza ao trocar e o dia de hoje pulsa; na liturgia, deslizar o dedo troca de dia.
 - **Tema claro e escuro**, que segue o sistema e guarda a escolha.
-- **PWA.** Pode ser instalado no celular e abre sem internet as páginas já visitadas.
+- **PWA.** Pode ser instalado no celular e abre sem internet: o site inteiro fica guardado na primeira visita, a liturgia de hoje e dos próximos seis dias é guardada a cada dia, e a Bíblia tem um botão para ficar no aparelho.
 - **Navegação de aplicativo no celular**, com barra inferior: Início, Liturgia, Santos, Orações e Mais.
 
 ## Tecnologias
@@ -78,7 +79,19 @@ npm test
 
 Cada push no `main` publica o site sozinho: o workflow `.github/workflows/deploy.yml` instala as dependências, gera o build e publica pela implantação oficial do GitHub Pages (a fonte do Pages no repositório é "GitHub Actions"). Dá para rodar de novo à mão pela aba Actions, em "Publicar no GitHub Pages".
 
-O `postbuild` (`scripts/rotas-estaticas.js`) cria uma página para cada rota, inclusive as dos santos, que são lidas de `src/data/santos.js`, para links diretos responderem 200.
+O `postbuild` faz duas coisas. O `scripts/rotas-estaticas.js` cria uma página para cada rota, inclusive as dos santos, que são lidas de `src/data/santos.js`, para links diretos responderem 200. Cada página sai com o título e a descrição dela (a tabela está em `scripts/paginas.js`), que é o que o WhatsApp mostra na prévia de um link, e no fim o script escreve o `sitemap.xml`. O `scripts/preparar-sw.js` escreve no `build/sw.js` a versão do build e a lista de arquivos que o service worker guarda na instalação.
+
+Para testar o modo sem internet: `npm run build`, `npm run preview` (porta 3003), abrir o site uma vez, parar o servidor e navegar.
+
+## Atualizar a Bíblia
+
+O texto sai do acervo do [Bíblia Traduzida](https://github.com/gmoraiz/bibliatraduzida). Quando o projeto publicar livros novos, clone o repositório dele e rode:
+
+```bash
+node scripts/gerar-biblia.js caminho/do/bibliatraduzida
+```
+
+O script tira as notas de rodapé, atualiza a grafia de 1950 (êle → ele, sôbre → sobre) e grava um arquivo por livro em `public/biblia/` e a lista do que já está pronto em `src/data/bibliaTexto.json`.
 
 ## Estrutura
 
@@ -88,7 +101,8 @@ src/
   pages/santos/   uma página por santo (PaginaFrancisco, PaginaTeresinha, PaginaPio, PaginaMaria) e o que elas compartilham
   components/     Header, Footer, Logo, Emblemas (SVG), Folhinha, RodaLiturgica, Terco, Novena, BotaoMusica
   data/           santos, santosExtras, oracoes, calendario (celebrações fixas) e musicas
-  services/       liturgia.js (API e cache), anoLiturgico.js (Páscoa, tempos e ciclos),
+  pages/biblia/   telas da Bíblia (índice, livro, leitor, plano, marcações e busca)
+  services/       liturgia.js (API e cache), biblia.js (texto, referências, busca e planos), anoLiturgico.js (Páscoa, tempos e ciclos),
                   calendarioLiturgico.js (celebração de cada dia, com as regras do Brasil)
   styles/         tema claro e escuro
 scripts/          rotas estáticas do build e servidor de prévia
@@ -97,4 +111,4 @@ docs/capturas/    imagens deste README
 
 ## Créditos
 
-Textos da liturgia: API [liturgia-diaria](https://github.com/Dancrf/liturgia-diaria). Músicas: vídeos oficiais do Missionário Shalom e da Comunidade Católica Shalom no YouTube e gravações livres do Wikimedia Commons. Imagens dos santos: acervo do projeto.
+Textos da liturgia: API [liturgia-diaria](https://github.com/Dancrf/liturgia-diaria). Bíblia: tradução do Pe. Antônio Pereira de Figueiredo (domínio público), edição de 1950 transcrita pelo projeto [Bíblia Traduzida](https://bibliatraduzida.com). Músicas: vídeos oficiais do Missionário Shalom e da Comunidade Católica Shalom no YouTube e gravações livres do Wikimedia Commons. Imagens dos santos: acervo do projeto.

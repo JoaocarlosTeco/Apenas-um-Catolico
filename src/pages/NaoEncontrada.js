@@ -51,10 +51,12 @@ const HomeLink = styled(Link)`
   font-weight: 600;
   transition: background 0.2s ease;
 
-  &:hover {
-    color: ${({ theme }) => theme.colors.white};
-    background: ${({ theme }) =>
-      `color-mix(in srgb, ${theme.colors.primary} 85%, black)`};
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: ${({ theme }) => theme.colors.white};
+      background: ${({ theme }) =>
+        `color-mix(in srgb, ${theme.colors.primary} 85%, black)`};
+    }
   }
 `;
 

@@ -24,9 +24,11 @@ export const BotaoAmbiente = styled.button`
     ${({ $claro }) => ($claro ? 'rgba(244, 239, 228, 0.4)' : 'currentColor')};
   transition: background 0.2s ease;
 
-  &:hover {
-    background: ${({ $claro }) =>
-      $claro ? 'rgba(244, 239, 228, 0.1)' : 'rgba(0, 0, 0, 0.04)'};
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: ${({ $claro }) =>
+        $claro ? 'rgba(244, 239, 228, 0.1)' : 'rgba(0, 0, 0, 0.04)'};
+    }
   }
 
   &:disabled {
